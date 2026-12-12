@@ -1,0 +1,11 @@
+      const [m, f] = await Promise.all([
+        fetch("/v1/molecules", { headers: auth }).then(r => r.json()),
+        fetch("/v1/fabric/topology", { headers: auth }).then(r => r.json())
+      ]);
+      document.getElementById("output").textContent = JSON.stringify({ molecules: m, bc_sovereign_fabric: f }, null, 2);
+      announce("Refreshed 26-element molecules and British Columbia sovereign fabric.");
+    }
+    loadMolecules().then(refreshAll);
+  </script>
+</body>
+</html>

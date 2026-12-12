@@ -98,3 +98,15 @@ sanitize:
 
 fuzz:
 	CGO_ENABLED=1 go test -fuzz=FuzzDoubleEntryLedgerInvariants -fuzztime=5s ./pkg/ledger
+
+shadow:
+	CGO_ENABLED=1 go test -v ./pkg/shadow
+
+molecules:
+	CGO_ENABLED=1 go test -v ./pkg/molecules
+
+fabric:
+	CGO_ENABLED=1 go test -v ./pkg/fabric
+
+quantum:
+	CGO_ENABLED=1 go test -v ./pkg/quantum

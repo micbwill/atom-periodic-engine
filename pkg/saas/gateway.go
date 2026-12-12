@@ -10,7 +10,10 @@ import (
 	"sync/atomic"
 
 	"atom-periodic-engine/pkg/export"
+	"atom-periodic-engine/pkg/fabric"
 	"atom-periodic-engine/pkg/ledger"
+	"atom-periodic-engine/pkg/quantum"
+	"atom-periodic-engine/pkg/molecules"
 	"atom-periodic-engine/pkg/wal"
 )
 
@@ -29,8 +32,15 @@ type Gateway struct {
 	tenants map[string]*Tenant
 	Engine  *wal.AtomEngine
 	Ledger  *ledger.Ledger
-	ColdSeg string
-	K0, K1  uint64
+	ColdSeg   string
+	K0, K1    uint64
+	Molecules *molecules.Synthesizer
+	Fabric    *fabric.SovereignFabric
+}
+
+func mustBCFabric() *fabric.SovereignFabric {
+	f, _ := fabric.BuildBritishColumbiaFabric(molecules.NewSynthesizer())
+	return f
 }
 
 func NewGateway(eng *wal.AtomEngine, l *ledger.Ledger, coldSeg string, k0, k1 uint64) *Gateway {
@@ -40,7 +50,9 @@ func NewGateway(eng *wal.AtomEngine, l *ledger.Ledger, coldSeg string, k0, k1 ui
 		Ledger:  l,
 		ColdSeg: coldSeg,
 		K0:      k0,
-		K1:      k1,
+		K1:        k1,
+		Molecules: molecules.NewSynthesizer(),
+		Fabric:    mustBCFabric(),
 	}
 }
 
@@ -157,6 +169,26 @@ func (g *Gateway) Handler() http.Handler {
 		http.ServeFile(w, r, pdfPath)
 	})
 
+	mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
+		committed, rejected, volume := g.Ledger.Stats()
+		g.mu.RLock()
+		tenantCount := len(g.tenants)
+		g.mu.RUnlock()
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		fmt.Fprintf(w, "# HELP atom_ledger_transfers_total Total committed ACID transfers\n")
+		fmt.Fprintf(w, "# TYPE atom_ledger_transfers_total counter\n")
+		fmt.Fprintf(w, "atom_ledger_transfers_total %d\n", committed)
+		fmt.Fprintf(w, "# HELP atom_ledger_rejected_total Total rejected transfers\n")
+		fmt.Fprintf(w, "# TYPE atom_ledger_rejected_total counter\n")
+		fmt.Fprintf(w, "atom_ledger_rejected_total %d\n", rejected)
+		fmt.Fprintf(w, "# HELP atom_ledger_volume_cents Total settled ledger volume\n")
+		fmt.Fprintf(w, "# TYPE atom_ledger_volume_cents counter\n")
+		fmt.Fprintf(w, "atom_ledger_volume_cents %d\n", volume)
+		fmt.Fprintf(w, "# HELP atom_saas_tenants_active Active provisioned SaaS tenants\n")
+		fmt.Fprintf(w, "# TYPE atom_saas_tenants_active gauge\n")
+		fmt.Fprintf(w, "atom_saas_tenants_active %d\n", tenantCount)
+	})
+
 	mux.HandleFunc("/v1/balance", func(w http.ResponseWriter, r *http.Request) {
 		t := g.authenticate(r)
 		if t == nil {
@@ -176,6 +208,91 @@ func (g *Gateway) Handler() http.Handler {
 			"tx_count": txs,
 			"last_seq": seq,
 		})
+	})
+
+	mux.HandleFunc("/v1/molecules", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"active_molecule": g.Molecules.ActiveID,
+			"molecules":       g.Molecules.List(),
+		})
+	})
+
+	mux.HandleFunc("/v1/molecules/synthesize", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			MoleculeID string `json:"molecule_id"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		spec, err := g.Molecules.Synthesize(req.MoleculeID)
+		if err != nil {
+			http.Error(w, `{"error":"unknown molecule"}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"status":          "synthesized",
+			"active_molecule": spec,
+			"kernel_status":   g.Molecules.Supervisor.Status(),
+		})
+	})
+
+	mux.HandleFunc("/v1/quantum/qubo", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			NumVariables int                    `json:"num_variables"`
+			Sweeps       int                    `json:"sweeps"`
+			Couplings    []quantum.QUBOCoupling `json:"couplings"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.NumVariables <= 0 {
+			http.Error(w, `{"error":"invalid QUBO payload"}`, http.StatusBadRequest)
+			return
+		}
+		if req.Sweeps <= 0 {
+			req.Sweeps = 250
+		}
+		atoms := make([]wal.Atom, len(req.Couplings))
+		for i, c := range req.Couplings {
+			atoms[i] = quantum.EncodeQUBOAtom(uint64(i+1), c)
+		}
+		res := quantum.SolveHybridQUBOStream(g.Engine, atoms, req.NumVariables, req.Sweeps, []byte("CA-BC-BURNABY-QPU-SEAL"))
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(res)
+	})
+
+	mux.HandleFunc("/v1/fabric/topology", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		raw, _ := g.Fabric.TopologyJSON()
+		_, _ = w.Write(raw)
+	})
+
+	mux.HandleFunc("/v1/quantum/hyper-anneal", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req quantum.HyperAnnealRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid hyper-anneal payload"}`, http.StatusBadRequest)
+			return
+		}
+		rep := quantum.RunHyperAnnealer(g.Engine, req, []byte("CA-BC-BURNABY-QPU-HYPER-V24"))
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(rep)
 	})
 
 	return mux
