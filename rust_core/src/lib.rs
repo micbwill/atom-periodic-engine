@@ -1,7 +1,6 @@
 #![no_std]
 use core::slice;
 
-#[cfg(not(target_arch = "wasm32"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
     loop {}

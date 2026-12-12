@@ -1,5 +1,6 @@
 const std = @import("std");
 
+// Compile-time ABI lock across Zig, C11, Rust, and Go
 const Atom = extern struct {
     magic: u32,
     species: u16,
@@ -22,8 +23,7 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const enable_ebpf = b.option(bool, "ebpf", "Compile eBPF/XDP Kernel Ingress Filter") orelse false;
-
+    // 1. Build Rust Native StaticLib + WebAssembly Edge Module
     const rust_native = b.addSystemCommand(&.{
         "cargo", "build", "--release", "--manifest-path", "rust_core/Cargo.toml",
     });
@@ -32,32 +32,32 @@ pub fn build(b: *std.Build) void {
         "--manifest-path", "rust_core/Cargo.toml",
     });
 
-    if (enable_ebpf) {
-        const bpf = b.addSystemCommand(&.{
-            "clang", "-O2", "-target", "bpf", "-c", "ebpf/xdp_atom.c", "-o", "zig-out/xdp_atom.o",
-        });
-        b.getInstallStep().dependOn(&bpf.step);
-    }
-
-    const core_lib = b.addStaticLibrary(.{
-        .name = "periodic_core",
+    // 2. Zig 0.17+ Static Library Module for C11 + Rust Core
+    const core_mod = b.createModule(.{
         .target = target,
         .optimize = optimize,
+        .link_libc = true,
     });
-    core_lib.addCSourceFiles(.{
+    core_mod.addCSourceFiles(.{
         .files = &.{"csrc/atom_wal.c"},
-        .flags = &.{ "-std=c11", "-O3", "-march=native", "-D_GNU_SOURCE" },
+        .flags = &.{ "-std=c11", "-O3", "-march=native" },
     });
-    core_lib.linkLibC();
-    core_lib.addObjectFile(b.path("rust_core/target/release/librust_core.a"));
+    core_mod.addObjectFile(b.path("rust_core/target/release/librust_core.a"));
+
+    const core_lib = b.addLibrary(.{
+        .name = "periodic_core",
+        .linkage = .static,
+        .root_module = core_mod,
+    });
     core_lib.step.dependOn(&rust_native.step);
     core_lib.step.dependOn(&rust_wasm.step);
+    b.installArtifact(core_lib);
 
+    // 3. Link Go Node Binary against Zig-synthesized core
     const go_build = b.addSystemCommand(&.{
         "go", "build", "-ldflags=-s -w", "-o", "zig-out/periodic-node", "./cmd/node",
     });
     go_build.setEnvironmentVariable("CGO_ENABLED", "1");
-    go_build.setEnvironmentVariable("CGO_LDFLAGS", "-Lzig-out -lperiodic_core");
     go_build.step.dependOn(&core_lib.step);
 
     b.getInstallStep().dependOn(&go_build.step);

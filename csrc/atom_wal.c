@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "../../csrc/atom_wal.h"
+#include "atom_wal.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <fcntl.h>
