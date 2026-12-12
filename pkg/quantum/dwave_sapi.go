@@ -19,21 +19,21 @@ const SpeciesQuantumDispatch = 0x9F10
 // QUBOProblem represents a D-Wave SAPI v2 / Ocean-compatible Quadratic Unconstrained
 // Binary Optimization payload (linear diagonal biases + quadratic couplers).
 type QUBOProblem struct {
-	Name       string             `json:"name"`
-	Solver     string             `json:"solver"`
-	NumReads   int                `json:"num_reads"`
-	Linear     map[int]float64    `json:"linear"`
-	Quadratic  map[string]float64 `json:"quadratic"`
+	Name      string             `json:"name"`
+	Solver    string             `json:"solver"`
+	NumReads  int                `json:"num_reads"`
+	Linear    map[int]float64    `json:"linear"`
+	Quadratic map[string]float64 `json:"quadratic"`
 }
 
 type SAPIResult struct {
-	ProblemID      string    `json:"problem_id"`
-	SolverUsed     string    `json:"solver_used"`
-	LowestEnergy   float64   `json:"lowest_energy"`
-	BestSample     []int     `json:"best_sample"`
-	Mode           string    `json:"mode"` // "LIVE_DWAVE_SAPI" or "LOCAL_C11_PIMC_FALLBACK"
-	LineageHeadSeq uint64    `json:"lineage_head_seq"`
-	LineageCRC32C  string    `json:"lineage_crc32c"`
+	ProblemID      string  `json:"problem_id"`
+	SolverUsed     string  `json:"solver_used"`
+	LowestEnergy   float64 `json:"lowest_energy"`
+	BestSample     []int   `json:"best_sample"`
+	Mode           string  `json:"mode"` // "LIVE_DWAVE_SAPI" or "LOCAL_C11_PIMC_FALLBACK"
+	LineageHeadSeq uint64  `json:"lineage_head_seq"`
+	LineageCRC32C  string  `json:"lineage_crc32c"`
 }
 
 // BuildCorridorQUBO constructs a real infrastructure scheduling & microgrid load-balancing
