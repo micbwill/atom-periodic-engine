@@ -45,7 +45,7 @@ func TestCrossFrontierArxivToSoftwareHeritageRouter(t *testing.T) {
   <entry>
     <id>http://arxiv.org</id>
     <title>256-Qubit Bit-Sliced PIMC</title>
-    <summary>Code at https://github.com/micbwill/atom-periodic-engine for testing.</summary>
+    <summary>Code at https://github.com/micbwill/atom-periodic-engine/micbwill/atom-periodic-engine for testing.</summary>
   </entry>
 </feed>`))
 	})
@@ -55,7 +55,7 @@ func TestCrossFrontierArxivToSoftwareHeritageRouter(t *testing.T) {
 	})
 	mux.HandleFunc("/search/repositories", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"items":[{"html_url":"https://github.com/micbwill/atom-periodic-engine"}]}`))
+		_, _ = w.Write([]byte(`{"items":[{"html_url":"https://github.com/micbwill/atom-periodic-engine/micbwill/atom-periodic-engine"}]}`))
 	})
 	mux.HandleFunc("/api/1/stat/counters/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
