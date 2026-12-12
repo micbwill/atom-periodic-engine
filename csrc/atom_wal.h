@@ -78,3 +78,4 @@ void atom_wal_close(AtomWal *wal);
 
 #endif
 int64_t atom_wal_read_range(const AtomWal *wal, uint64_t start_seq, Atom *out_buf, uint32_t max_count);
+int64_t atom_wal_recover_segment(const char *segment_path, uint64_t *out_valid_atoms);

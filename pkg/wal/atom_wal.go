@@ -123,3 +123,15 @@ func (e *AtomEngine) ReadAtoms(startSeq uint64, maxCount uint32) ([]Atom, error)
 	}
 	return out[:int(rc)], nil
 }
+
+// RecoverSegment audits a segment after an abrupt SIGKILL/power cut and truncates any torn tail.
+func RecoverSegment(path string) (uint64, error) {
+	cPath := C.CString(path)
+	defer C.free(unsafe.Pointer(cPath))
+	var valid C.uint64_t
+	rc := C.atom_wal_recover_segment(cPath, &valid)
+	if rc < 0 {
+		return 0, fmt.Errorf("atom_wal_recover_segment failed: errno %d", -rc)
+	}
+	return uint64(valid), nil
+}

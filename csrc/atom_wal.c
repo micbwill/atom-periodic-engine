@@ -398,3 +398,53 @@ int64_t atom_wal_read_range(const AtomWal *wal, uint64_t start_seq, Atom *out_bu
     }
     return (int64_t)copied;
 }
+
+// Scans a segment after SIGKILL / power loss, truncates any torn/corrupt tail, and returns valid Atom count.
+int64_t atom_wal_recover_segment(const char *segment_path, uint64_t *out_valid_atoms) {
+    int fd = open(segment_path, O_RDWR);
+    if (fd < 0) return -errno;
+
+    struct stat st;
+    if (fstat(fd, &st) < 0) { close(fd); return -errno; }
+    if (st.st_size == 0) {
+        close(fd);
+        if (out_valid_atoms) *out_valid_atoms = 0;
+        return 0;
+    }
+
+    size_t sz = (size_t)st.st_size;
+    uint8_t *base = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (base == MAP_FAILED) { close(fd); return -errno; }
+
+    uint64_t max_slots = sz / sizeof(Atom);
+    const Atom *atoms = (const Atom *)base;
+    uint64_t valid = 0;
+    uint32_t last_epoch = 0;
+
+    for (uint64_t i = 0; i < max_slots; i++) {
+        const Atom *a = &atoms[i];
+        if (a->magic != ATOM_MAGIC) break;
+        if (a->wrap_epoch < last_epoch) break;
+
+        uint32_t actual = atomic_load_explicit(&a->crc32c, memory_order_relaxed);
+        if (actual == 0 || compute_atom_crc60(a) != actual) {
+            break; // Torn sector or unsealed tail found — truncate here
+        }
+        last_epoch = a->wrap_epoch;
+        valid++;
+    }
+
+    munmap(base, sz);
+
+    // Truncate file to exact valid boundary so future appends never read torn bytes
+    off_t clean_bytes = (off_t)(valid * sizeof(Atom));
+    if (ftruncate(fd, clean_bytes) < 0) {
+        close(fd);
+        return -errno;
+    }
+    fsync(fd);
+    close(fd);
+
+    if (out_valid_atoms) *out_valid_atoms = valid;
+    return (int64_t)valid;
+}
