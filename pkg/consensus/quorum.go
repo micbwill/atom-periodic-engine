@@ -7,31 +7,34 @@ import (
 	"sync/atomic"
 	"time"
 
+	"atom-periodic-engine/pkg/crypto"
 	"atom-periodic-engine/pkg/wal"
 )
 
 const SpeciesCommitAck = 0xFF02
 
 type ClusterNode struct {
-	ID           uint16
-	IsPrimary    atomic.Bool
-	ViewNumber   atomic.Uint32
-	LocalSeq     atomic.Uint64
-	QuorumCommit atomic.Uint64
-	StateHash    atomic.Uint64 // Deterministic Replicated State Machine (RSM) digest
-	AckedByPeer1 atomic.Uint64
-	AckedByPeer2 atomic.Uint64
-	Engine       *wal.AtomEngine
-	Conn         *net.UDPConn
-	Peer1Addr    *net.UDPAddr
-	Peer2Addr    *net.UDPAddr
+	ID              uint16
+	SecretK0        uint64
+	SecretK1        uint64
+	IsPrimary       atomic.Bool
+	ViewNumber      atomic.Uint32
+	LocalSeq        atomic.Uint64
+	QuorumCommit    atomic.Uint64
+	StateHash       atomic.Uint64
+	ByzantineDrops  atomic.Uint64
+	AckedByPeer1    atomic.Uint64
+	AckedByPeer2    atomic.Uint64
+	Engine          *wal.AtomEngine
+	Conn            *net.UDPConn
+	Peer1Addr       *net.UDPAddr
+	Peer2Addr       *net.UDPAddr
 }
 
-// ApplyDeterministicRSM transitions node state deterministically from committed Atoms.
 func (n *ClusterNode) ApplyDeterministicRSM(atoms []wal.Atom) {
 	h := n.StateHash.Load()
 	if h == 0 {
-		h = 14695981039346656037 // FNV-1a 64-bit offset basis
+		h = 14695981039346656037
 	}
 	for i := range atoms {
 		h ^= atoms[i].SeqID
@@ -49,6 +52,7 @@ func (n *ClusterNode) sendWireBatch(atoms []wal.Atom, commitWatermark uint64, ta
 	for i := range atoms {
 		frame := atoms[i]
 		frame.DeadlineTSC = commitWatermark
+		crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &frame)
 		_ = binary.Write(&buf, binary.LittleEndian, &frame)
 		if buf.Len() >= 1280 {
 			for _, t := range targets {
@@ -72,16 +76,16 @@ func (n *ClusterNode) ReplicateQuorum(batch []wal.Atom) {
 	if len(batch) == 0 {
 		return
 	}
-	_, _ = n.Engine.AppendAtoms(batch)
 	newSeq := n.LocalSeq.Add(uint64(len(batch)))
 	for i := range batch {
 		batch[i].SeqID = newSeq - uint64(len(batch)-1-i)
+		crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &batch[i])
 	}
+	_, _ = n.Engine.AppendAtoms(batch)
 	n.ApplyDeterministicRSM(batch)
 	n.sendWireBatch(batch, n.QuorumCommit.Load(), n.Peer1Addr, n.Peer2Addr)
 }
 
-// HealReplica reads missing Atoms directly from the Leader's C11 mmap ring and streams them to a lagging peer.
 func (n *ClusterNode) HealReplica(target *net.UDPAddr, peerCurrentSeq uint64) (int, error) {
 	headSeq := n.LocalSeq.Load()
 	healed := 0
@@ -126,6 +130,12 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 					continue
 				}
 
+				// Zero-Trust Ingress Gate: reject any unauthenticated/forged Atom before touching state
+				if !crypto.VerifyAtomMAC(n.SecretK0, n.SecretK1, &a) {
+					n.ByzantineDrops.Add(1)
+					continue
+				}
+
 				if a.Species == SpeciesCommitAck && n.IsPrimary.Load() {
 					peerID := binary.LittleEndian.Uint16(a.Body[0:2])
 					if peerID == 1 && a.SeqID > n.AckedByPeer1.Load() {
@@ -162,6 +172,8 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 				ack.Species = SpeciesCommitAck
 				ack.SeqID = lastSeq
 				binary.LittleEndian.PutUint16(ack.Body[0:2], n.ID)
+				crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &ack)
+
 				var ackBuf bytes.Buffer
 				_ = binary.Write(&ackBuf, binary.LittleEndian, &ack)
 				_, _ = n.Conn.WriteToUDP(ackBuf.Bytes(), srcAddr)
