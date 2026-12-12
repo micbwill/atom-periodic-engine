@@ -76,3 +76,6 @@ rustbin:
 
 shardbench:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/shardbench
+
+bencharena:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/bencharena
