@@ -217,3 +217,16 @@ Quorum-Committed Transfers : 256000 | Rejected: 0 | Volume: \$128.00K
 Primary Seq: 256000 | Quorum Watermark: 256000 | Node1 Seq: 256000 | Node2 Seq: 256000
 End-to-End Quorum TPS      : 0.52 Million Replicated ACID Transfers/sec (492.882995ms)
 ```
+
+### 12. 5-Way Storage & Streaming Benchmark Arena (`make bencharena`)
+Direct head-to-head comparison across **131,072 events** (512-record batches) on Intel ThinkCentre M710q:
+```text
+=== 5-WAY STORAGE & STREAMING BENCHMARK ARENA (131072 Events | 512-Record Batches) ===
+Architecture                     | Throughput    | p50 Batch   | p99 Batch   | p99.9 Batch
+---------------------------------|---------------|-------------|-------------|------------
+1. Atom Periodic Engine (C11)    |    52.02 M/s  | 9.599µs     | 15.496µs    | 18.459µs   
+2. Go Channel + Binary Stream    |    27.91 M/s  | 13.497µs    | 114.312µs   | 264.593µs  
+3. LSM Memtable + Framed WAL     |     4.37 M/s  | 110.129µs   | 242.246µs   | 290.343µs  
+4. Legacy JSON + BufIO           |     2.85 M/s  | 164.281µs   | 437.534µs   | 523.013µs  
+5. SQLite3 (WAL + Sync=NORMAL)   |     0.47 M/s  | 1.089692ms  | 1.089692ms  | 1.089692ms 
+```
