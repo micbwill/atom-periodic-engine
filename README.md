@@ -23,7 +23,7 @@
 ### 10-Second Quickstart
 
 ```bash
-git clone https://github.com && cd atom-periodic-engine
+git clone https://github.com/micbwill/atom-periodic-engine.git && cd atom-periodic-engine
 make e2e          # Run the 8-plane unified pipeline (XDP -> Ledger -> Paxos -> io_uring -> GPU -> PDF -> Rust)
 make bencharena   # Reproduce the 5-way storage & tail-latency benchmark on your hardware
 make saas         # Launch the multi-tenant SaaS API & web console on http://localhost:8090
