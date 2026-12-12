@@ -230,3 +230,9 @@ Architecture                     | Throughput    | p50 Batch   | p99 Batch   | p
 4. Legacy JSON + BufIO           |     2.85 M/s  | 164.281µs   | 437.534µs   | 523.013µs  
 5. SQLite3 (WAL + Sync=NORMAL)   |     0.47 M/s  | 1.089692ms  | 1.089692ms  | 1.089692ms 
 ```
+
+### 13. End-to-End 8-Plane Unified Pipeline (`make e2e`)
+Drives a single continuous stream of 64-byte `Atoms` through every architectural plane in one pass (XDP wire gate → double-entry ACID ledger → `SipHash-2-4` + `sendmmsg` 3-node Paxos quorum → Linux `io_uring` `O_DIRECT` NVMe → Vulkan GPU compute → ISO PDF 1.4 compliance certificate → WebXR 3D spatial scene → standalone Rust `atom-rust-edge` verification):
+```bash
+make e2e
+```
