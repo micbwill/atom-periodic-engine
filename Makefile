@@ -66,3 +66,6 @@ release:
 	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-clusterledger ./cmd/clusterledger
 	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-live ./cmd/live
 	tar -czf dist/atom-periodic-engine-v3.0.0-linux-amd64.tar.gz -C dist atom-node atom-slacheck atom-clusterledger atom-live
+
+directbench:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/directbench

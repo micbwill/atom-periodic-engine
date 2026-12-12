@@ -79,3 +79,6 @@ void atom_wal_close(AtomWal *wal);
 #endif
 int64_t atom_wal_read_range(const AtomWal *wal, uint64_t start_seq, Atom *out_buf, uint32_t max_count);
 int64_t atom_wal_recover_segment(const char *segment_path, uint64_t *out_valid_atoms);
+int atom_wal_open_direct(AtomWal *wal, const char *hot_path, const char *cold_dir,
+                         uint64_t ring_atom_cap_pow2, uint64_t segment_max_atoms, int numa_node);
+int64_t atom_wal_drain_direct(AtomWal *wal, uint64_t min_batch_atoms);

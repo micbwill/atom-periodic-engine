@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "atom_wal.h"
+#include "../../csrc/atom_wal.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <fcntl.h>
@@ -447,4 +447,106 @@ int64_t atom_wal_recover_segment(const char *segment_path, uint64_t *out_valid_a
 
     if (out_valid_atoms) *out_valid_atoms = valid;
     return (int64_t)valid;
+}
+
+static int open_next_cold_segment_direct(AtomWal *wal) {
+    if (wal->cold_fd > 0) {
+        fdatasync(wal->cold_fd);
+        close(wal->cold_fd);
+    }
+    wal->segment_index++;
+    wal->segment_atoms_written = 0;
+
+    char path[512];
+    snprintf(path, sizeof(path), "%s/atoms_%08llu.wal",
+             wal->cold_dir, (unsigned long long)wal->segment_index);
+
+    int flags = O_RDWR | O_CREAT | O_TRUNC;
+#ifdef O_DIRECT
+    flags |= O_DIRECT;
+#endif
+    int fd = open(path, flags, 0644);
+    if (fd < 0 && errno == EINVAL) {
+        // Fallback if /tmp or tmpfs does not support O_DIRECT
+        fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644);
+    }
+    if (fd < 0) return -errno;
+#ifdef __linux__
+    fallocate(fd, 0, 0, (off_t)(wal->ctrl->segment_max_atoms * sizeof(Atom)));
+#endif
+    wal->cold_fd = fd;
+    return 0;
+}
+
+int atom_wal_open_direct(AtomWal *wal, const char *hot_path, const char *cold_dir,
+                         uint64_t ring_atom_cap_pow2, uint64_t segment_max_atoms, int numa_node) {
+    int rc = atom_wal_open(wal, hot_path, cold_dir, ring_atom_cap_pow2, segment_max_atoms, numa_node);
+    if (rc < 0) return rc;
+    // Re-open initial segment with O_DIRECT DMA bypass
+    wal->segment_index = 0;
+    return open_next_cold_segment_direct(wal);
+}
+
+// Drains exact 4096-byte (64-Atom) sector-aligned blocks directly from mmap ring to NVMe via O_DIRECT.
+int64_t atom_wal_drain_direct(AtomWal *wal, uint64_t min_batch_atoms) {
+    uint64_t flushed = atomic_load_explicit(&wal->ctrl->flushed_idx, memory_order_relaxed);
+    uint64_t written = atomic_load_explicit(&wal->ctrl->write_idx, memory_order_acquire);
+
+    if (written <= flushed || (written - flushed) < min_batch_atoms) return 0;
+
+    uint64_t scan = flushed;
+    uint32_t latest_crc = wal->chain_crc;
+
+    while (scan < written) {
+        Atom *a = &wal->ring_atoms[scan & wal->ring_mask];
+        uint32_t expected_epoch = (uint32_t)(scan >> wal->ring_shift) + 1U;
+        if (a->magic != ATOM_MAGIC || a->wrap_epoch != expected_epoch) break;
+        uint32_t crc = atomic_load_explicit(&a->crc32c, memory_order_acquire);
+        if (crc == 0) break;
+        latest_crc = crc;
+        scan++;
+    }
+
+    // Align batch to exact 64-Atom (4096-byte) physical NVMe block boundary
+    uint64_t raw_count = scan - flushed;
+    uint64_t aligned_count = raw_count & ~63ULL;
+    if (aligned_count == 0) return 0;
+
+    // Recompute exact latest_crc at aligned boundary
+    latest_crc = atomic_load_explicit(
+        &wal->ring_atoms[(flushed + aligned_count - 1) & wal->ring_mask].crc32c,
+        memory_order_acquire);
+
+    if (wal->segment_atoms_written >= wal->ctrl->segment_max_atoms) {
+        if (open_next_cold_segment_direct(wal) < 0) return -EIO;
+    }
+
+    size_t total_bytes = (size_t)(aligned_count * sizeof(Atom));
+    uint64_t start_slot = flushed & wal->ring_mask;
+    uint64_t cap = wal->ctrl->ring_atom_cap;
+
+    ssize_t n = 0;
+    if (start_slot + aligned_count <= cap) {
+        n = write(wal->cold_fd, &wal->ring_atoms[start_slot], total_bytes);
+    } else {
+        uint64_t first_atoms = cap - start_slot;
+        uint64_t second_atoms = aligned_count - first_atoms;
+        struct iovec iov[2] = {
+            { .iov_base = &wal->ring_atoms[start_slot], .iov_len = first_atoms * sizeof(Atom) },
+            { .iov_base = &wal->ring_atoms[0],          .iov_len = second_atoms * sizeof(Atom) }
+        };
+        n = writev(wal->cold_fd, iov, 2);
+    }
+
+    if (n < 0) return -errno;
+
+    uint64_t drained_atoms = (uint64_t)n / sizeof(Atom);
+    wal->segment_atoms_written += drained_atoms;
+    wal->chain_crc = latest_crc;
+    atomic_store_explicit(&wal->ctrl->flushed_idx, flushed + drained_atoms, memory_order_release);
+
+    if (atomic_exchange_explicit(&wal->ctrl->ring_full_futex, 0, memory_order_acq_rel) == 1) {
+        futex_wake_all(&wal->ctrl->ring_full_futex);
+    }
+    return (int64_t)drained_atoms;
 }
