@@ -137,3 +137,6 @@ media:
 
 lineage:
 	CGO_ENABLED=1 go test -v ./pkg/lineage
+
+swh-harvest:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/swharvest
