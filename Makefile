@@ -69,3 +69,7 @@ release:
 	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-uringbench ./cmd/uringbench
 	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-live ./cmd/live
 	tar -czf dist/atom-periodic-engine-v4.0.0-linux-amd64.tar.gz -C dist atom-node atom-slacheck atom-clusterledger atom-directbench atom-uringbench atom-live
+
+rustbin:
+	cargo build --release --bin atom-rust-edge --manifest-path rust_core/Cargo.toml
+	cp rust_core/target/release/atom-rust-edge dist/ 2>/dev/null || true

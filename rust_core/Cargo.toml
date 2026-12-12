@@ -1,13 +1,22 @@
 [package]
 name = "rust_core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
 [lib]
-crate-type = ["staticlib", "cdylib"]
+name = "rust_core"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "atom-rust-edge"
+path = "src/bin/atom_rust_edge.rs"
 
 [profile.release]
 opt-level = 3
-lto = "fat"
+lto = true
 codegen-units = 1
+strip = true
+
+panic = "abort"
+[profile.dev]
 panic = "abort"
