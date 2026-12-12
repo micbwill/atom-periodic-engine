@@ -43,6 +43,8 @@ func (n *ClusterNode) InitFastSockets() {
 	if n.Conn == nil {
 		return
 	}
+	_ = n.Conn.SetReadBuffer(16 * 1024 * 1024)
+	_ = n.Conn.SetWriteBuffer(16 * 1024 * 1024)
 	fd, sa1, err := federation.RawSockaddr(n.Conn, n.Peer1Addr)
 	if err == nil && fd >= 0 {
 		n.rawFD = fd
@@ -152,30 +154,27 @@ func (n *ClusterNode) HealReplica(target *net.UDPAddr, peerCurrentSeq uint64) (i
 func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 	_ = wal.PinWorker(int(n.ID+1), uint32(n.ID+1))
 	n.InitFastSockets()
-	pkt := make([]byte, 2048)
-	batch := make([]wal.Atom, 0, 128)
+	rxAtoms := make([]wal.Atom, 0, 2048)
+	batch := make([]wal.Atom, 0, 2048)
 
 	for {
 		select {
 		case <-stop:
 			return
 		default:
-			_ = n.Conn.SetReadDeadline(time.Now().Add(10 * time.Millisecond))
-			bytesRead, srcAddr, err := n.Conn.ReadFromUDP(pkt)
-			if err != nil || bytesRead < 64 {
+			rxAtoms = rxAtoms[:0]
+			var srcSA *syscall.SockaddrInet4
+			if n.hasRaw {
+				rxAtoms, srcSA, _ = federation.RecvAtomsMmsg(n.rawFD, rxAtoms)
+			}
+			if len(rxAtoms) == 0 {
+				time.Sleep(50 * time.Microsecond)
 				continue
 			}
 
-			count := bytesRead / 64
 			batch = batch[:0]
-			r := bytes.NewReader(pkt[:count*64])
-
-			for i := 0; i < count; i++ {
-				var a wal.Atom
-				if err := binary.Read(r, binary.LittleEndian, &a); err != nil || a.Magic != 0x41544F4D {
-					continue
-				}
-
+			for i := range rxAtoms {
+				a := rxAtoms[i]
 				if !crypto.VerifyAtomMAC(n.SecretK0, n.SecretK1, &a) {
 					n.ByzantineDrops.Add(1)
 					continue
@@ -212,16 +211,19 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 				n.LocalSeq.Store(lastSeq)
 				n.ApplyDeterministicRSM(batch)
 
-				var ack wal.Atom
-				ack.Magic = 0x41544F4D
-				ack.Species = SpeciesCommitAck
-				ack.SeqID = lastSeq
-				binary.LittleEndian.PutUint16(ack.Body[0:2], n.ID)
-				crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &ack)
+				if srcSA != nil {
+					var ack wal.Atom
+					ack.Magic = 0x41544F4D
+					ack.Species = SpeciesCommitAck
+					ack.SeqID = lastSeq
+					binary.LittleEndian.PutUint16(ack.Body[0:2], n.ID)
+					crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &ack)
 
-				var ackBuf bytes.Buffer
-				_ = binary.Write(&ackBuf, binary.LittleEndian, &ack)
-				_, _ = n.Conn.WriteToUDP(ackBuf.Bytes(), srcAddr)
+					var ackBuf bytes.Buffer
+					_ = binary.Write(&ackBuf, binary.LittleEndian, &ack)
+					dstUDP := &net.UDPAddr{IP: net.IP(srcSA.Addr[:]), Port: srcSA.Port}
+					_, _ = n.Conn.WriteToUDP(ackBuf.Bytes(), dstUDP)
+				}
 			}
 		}
 	}
