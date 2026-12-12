@@ -1,29 +1,29 @@
-# Multi-Frontier Research & Code Archive Report (Run #3 | `v63.1.0`)
+# Multi-Frontier Research & Code Archive Report (Run #4 | `v63.1.0`)
 
-- **Timestamp (UTC):** `2026-12-12T21:15:18Z` | **Elapsed:** `10.86s`
-- **New Unique arXiv Papers:** 89 (Duplicates Skipped: 1) | **API Pages Sealed:** 6
-- **New Cross-Routed GitHub Repos:** 2 | **Atoms Sealed This Run:** 11386 (Cumulative: 33866)
-- **SingleLineageChain Head:** `Seq=11386` | `HeadCRC32C=0xDEC3D3A3`
+- **Timestamp (UTC):** `2026-12-12T22:01:38Z` | **Elapsed:** `10.44s`
+- **New Unique arXiv Papers:** 87 (Duplicates Skipped: 3) | **API Pages Sealed:** 6
+- **New Cross-Routed GitHub Repos:** 2 | **Atoms Sealed This Run:** 11400 (Cumulative: 45266)
+- **SingleLineageChain Head:** `Seq=11400` | `HeadCRC32C=0xA9B065BC`
 
 ## 1. Newly Harvested Frontier arXiv Preprints
 
-- [quant-ph] Threshold Amplitudes and Twilight Times for Half-line Tunnelling
-- [quant-ph] Quantum Reinforcement Learning for Time-Efficient Critical Metrology
-- [quant-ph] Single-copy deterministic entanglement concentration and routing in star quantum networks
-- [quant-ph] Steady-state Phases in Driven-Dissipative Spin Ensembles
-- [quant-ph] Hamiltonian Updates for Quantum Finance: Symmetric Option Bounds and Portfolio Selection
-- [quant-ph] Quantum metrology with time-reversed interactions in Rydberg atom arrays
-- [quant-ph] Braiding eigenvalues around a third-order exceptional point on superconducting quantum computers
-- [quant-ph] Tensor network study of confining flux tubes and effective strings in (2+1)D compact U(1) gauge theory
-- [quant-ph] Bath-induced locality in random projected entangled pair states: classical simulability, sampling, and the sign problem
-- [quant-ph] A 1.1 km Baseline Quantum-Enhanced Optical Stellar Interferometer with Nanoradian Angular Resolution
-- [quant-ph] Space-time dependent correlations in electron-positron pair creation
-- [quant-ph] EnsembleCut: A Hierarchical Execution Framework for Resource-Constrained Heterogeneous Quantum Ensembles
-- [quant-ph] Glutathione Reactivity of Covalent Warheads: Laying the Groundwork for Fault-Tolerant Quantum Computing in Drug Discovery
-- [quant-ph] Optimality of CSS codes with transversal non-Clifford gates under full logical action
-- [quant-ph] High-rate quantum access network with discrete modulation
+- [quant-ph] Efficient classical training of bosonic Born machines beyond binary outputs
+- [quant-ph] Deterministic generation of quantum light by single free electrons
+- [quant-ph] qSHIFT$^+$: Higher-Order Simulation of Density-Matrix Dynamics via Signed Ensembles
+- [quant-ph] Polarization-mediated correlations and threshold sensitivity to truncation in nanolasers
+- [quant-ph] Nonlocal hybrid Rabi gate via photonic connections
+- [quant-ph] Benchmarking of Quantum Linear System Algorithms for Computational Fluid Dynamics in Aerospace Engineering
+- [quant-ph] $Δ_T$ noise reveals sign change in non-local correlations when shot noise does not
+- [quant-ph] Quantum Memory beyond Classical Bounds for Long-Context Language Models
+- [quant-ph] Decoupling physical and key dimensions in quantum key distribution
+- [quant-ph] Group-theoretical Hamiltonian framework for Q-factor scaling and classification of bound states in the continuum
+- [quant-ph] Learning Target-Equivalent Noise Channels with Applications in Hamiltonian Simulation
+- [quant-ph] Local Stability Does Not Guarantee Quantum Accuracy: Gaussian Caustics in Multidimensional and Interacting Systems
+- [quant-ph] Fine Structures in Bragg Scattering
+- [quant-ph] Leveraging Quantum Game Readouts in Reservoir Computing for Robust Photovoltaic Output Forecasting
+- [quant-ph] A continuous atomic-beam optical lattice clock with no dead time
 
 ## 2. Newly Discovered Repositories Cross-Routed to Software Heritage
 
-- `https://github.com/CodeSoul-co/Plasmod`
-- `https://github.com/SiSL-URI/BadRoute`
+- `https://github.com/baidu-frontier-research/OfficeRL`
+- `https://github.com/wyy-code/mergepipe`
