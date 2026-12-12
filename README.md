@@ -1,3 +1,5 @@
+[![Atom Periodic Engine CI](https://github.com)](https://github.com)
+
 # Atom Periodic Engine
 
 **A lock-free, cache-line-aligned Data-Oriented Design (DOD) Write-Ahead Log & Valence-Typed Systems Engine in C11, Go, Rust/Wasm, Zig, and TLA+.**
