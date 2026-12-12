@@ -32,3 +32,9 @@ test:
 
 enterprise:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/enterprise
+
+live:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/live
+
+compare:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/vs_baseline
