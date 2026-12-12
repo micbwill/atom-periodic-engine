@@ -9,18 +9,17 @@ import (
 	"time"
 )
 
-// ShardedEngine scales AtomEngine horizontally across N independent lock-free mmap rings
-// and N parallel io_uring O_DIRECT NVMe flushers to eliminate single-flusher bottlenecks.
 type ShardedEngine struct {
-	shards  []*AtomEngine
-	dirs    []string
-	hots    []string
-	rr      atomic.Uint64
-	done    atomic.Bool
-	flushWG sync.WaitGroup
+	shards   []*AtomEngine
+	dirs     []string
+	hots     []string
+	uringMu  sync.Mutex
+	done     atomic.Bool
+	flushWG  sync.WaitGroup
 }
 
 func OpenShardedEngine(baseHotDir, baseColdDir string, numShards int, ringAtomsPow2, segMaxAtoms uint64) (*ShardedEngine, error) {
+	_ = os.MkdirAll(baseColdDir, 0755)
 	se := &ShardedEngine{
 		shards: make([]*AtomEngine, numShards),
 		dirs:   make([]string, numShards),
@@ -41,26 +40,29 @@ func OpenShardedEngine(baseHotDir, baseColdDir string, numShards int, ringAtomsP
 		se.shards[i] = eng
 
 		se.flushWG.Add(1)
-		go func(shardID int, e *AtomEngine) {
+		go func(e *AtomEngine) {
 			defer se.flushWG.Done()
 			for !se.done.Load() {
+				se.uringMu.Lock()
 				n, _ := e.DrainAtomsIoUring(2048)
+				se.uringMu.Unlock()
 				if n == 0 {
 					time.Sleep(25 * time.Microsecond)
 				}
 			}
 			for {
+				se.uringMu.Lock()
 				n, _ := e.DrainAtomsIoUring(64)
+				se.uringMu.Unlock()
 				if n <= 0 {
 					break
 				}
 			}
-		}(i, eng)
+		}(eng)
 	}
 	return se, nil
 }
 
-// AppendRouted routes a batch to an independent shard ring with zero cross-shard contention.
 func (se *ShardedEngine) AppendRouted(shardHint uint64, batch []Atom) (int64, error) {
 	idx := shardHint % uint64(len(se.shards))
 	return se.shards[idx].AppendAtoms(batch)
