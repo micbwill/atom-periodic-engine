@@ -78,6 +78,13 @@ func (g *Gateway) authenticate(r *http.Request) *Tenant {
 
 func (g *Gateway) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			http.ServeFile(w, r, "web/saas_console.html")
+			return
+		}
+		http.NotFound(w, r)
+	})
 
 	mux.HandleFunc("/v1/transfers", func(w http.ResponseWriter, r *http.Request) {
 		t := g.authenticate(r)
