@@ -48,3 +48,16 @@ class EpistemicDWaveBridge:
         req = urllib.request.Request(f"{self.base_url}/v1/quantum/hyper-anneal", data=payload, headers=self.headers, method="POST")
         with urllib.request.urlopen(req) as resp:
             return json.loads(resp.read().decode())
+
+    def pimc_tunnel(self, qubo: Dict[Tuple[int, int], float], num_vars: int = 128, trotter_slices: int = 12, sweeps: int = 300, transverse_init: float = 3.0) -> Dict[str, Any]:
+        couplings = [{"var_i": int(i), "var_j": int(j), "weight": float(w)} for (i, j), w in qubo.items()]
+        payload = json.dumps({
+            "num_variables": num_vars,
+            "trotter_slices": trotter_slices,
+            "sweeps": sweeps,
+            "transverse_init": transverse_init,
+            "couplings": couplings,
+        }).encode()
+        req = urllib.request.Request(f"{self.base_url}/v1/quantum/pimc-tunnel", data=payload, headers=self.headers, method="POST")
+        with urllib.request.urlopen(req) as resp:
+            return json.loads(resp.read().decode())

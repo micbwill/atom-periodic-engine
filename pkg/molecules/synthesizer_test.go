@@ -34,7 +34,7 @@ func TestDomainMoleculeSynthesisAndHotSwap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(full.Elements) != 26 {
+	if len(full.Elements) != 29 {
 		t.Fatalf("expected 17 elements in sovereign-cloud-full, got %d", len(full.Elements))
 	}
 	t.Logf("Synthesized %s (%d active elements) cleanly!", full.Name, len(full.Elements))

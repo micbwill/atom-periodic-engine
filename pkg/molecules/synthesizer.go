@@ -55,6 +55,9 @@ func NewSynthesizer() *Synthesizer {
 		{"24-pegasus-embedder", "Group XVII", "Pegasus/Zephyr Topological Minor-Embedding & Chain-Break Auditor", wal.ValenceDurable | wal.ValenceFederated},
 		{"25-parallel-tempering", "Group XVIII", "C11 POPCNT Bit-Packed Replica-Exchange Monte Carlo Hyper-Engine", wal.ValenceDurable},
 		{"26-reverse-anneal", "Group XVIII", "Warm-Start Transverse-Field Pause & Quench Local Refinement Engine", wal.ValenceDurable},
+		{"27-pimc-trotter", "Group XIX", "Path-Integral Monte Carlo (Simulated Quantum Annealing Trotter Slices)", wal.ValenceDurable | wal.ValenceFederated},
+		{"28-qbsolv-decomposer", "Group XIX", "C11 256-Qubit (4x64-Bit POPCNT) Sub-QUBO Hybrid Decomposition Kernel", wal.ValenceDurable},
+		{"29-zephyr-router", "Group XX", "Zephyr Graph Anneal-Schedule Controller & Transverse Tunneling Gate", wal.ValenceDurable | wal.ValenceFederated},
 	}
 
 	for _, f := range frontier {
@@ -116,6 +119,13 @@ func NewSynthesizer() *Synthesizer {
 		Domain:       "Non-Destructive Telemetry & Capacity Forecasting",
 		Jurisdiction: "CA-SOVEREIGN",
 		Elements:     []string{"01-storage", "02-ledger", "14-shadow-telemetry", "15-sovereign-tiering"},
+	})
+	s.Define(MoleculeSpec{
+		ID:           "ca.epistemic/dwave-zephyr-frontier",
+		Name:         "D-Wave Zephyr Frontier PIMC Tunneling & 256-Qubit QBSolv Molecule",
+		Domain:       "Simulated Quantum Annealing (Trotter Slices) & 256-Bit Register QUBO",
+		Jurisdiction: "CA-BC-BURNABY-QPU-FRONTIER",
+		Elements:     []string{"01-storage", "08-gpu-compute", "12-digital-twin", "21-pqc-lattice", "22-qpu-bridge", "23-hyper-tensor", "24-pegasus-embedder", "25-parallel-tempering", "26-reverse-anneal", "27-pimc-trotter", "28-qbsolv-decomposer", "29-zephyr-router"},
 	})
 	s.Define(MoleculeSpec{
 		ID:           "ca.epistemic/dwave-advantage-hyper",

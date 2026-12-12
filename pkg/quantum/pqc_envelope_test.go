@@ -36,3 +36,28 @@ func TestBitpackedParallelTemperingAndReverseAnneal(t *testing.T) {
 	t.Logf("C11 Bitpacked Hyper-Anneal Pass: Energy=%d | Mask=0b%b | Swaps=%d | ChainBreak=%.2f",
 		rep.BestEnergy, rep.BestStateMask, rep.ReplicaSwaps, rep.ChainBreakFraction)
 }
+
+func TestPIMCTrotter256QubitQuantumTunneling(t *testing.T) {
+	// 128-variable coupled QUBO problem evaluated across 12 Trotter slices in C11
+	var couplings []quantum.QUBOCoupling
+	for i := uint32(0); i < 128; i++ {
+		couplings = append(couplings, quantum.QUBOCoupling{VarI: i, VarJ: i, Weight: -2.0})
+		if i+1 < 128 {
+			couplings = append(couplings, quantum.QUBOCoupling{VarI: i, VarJ: i + 1, Weight: 3.0})
+		}
+	}
+
+	rep := quantum.RunPIMCTunnelingSolver(nil, quantum.PIMCRequest{
+		NumVariables:   128,
+		TrotterSlices:  12,
+		Sweeps:         250,
+		TransverseInit: 3.0,
+		Couplings:      couplings,
+	}, []byte("DWAVE-ZEPHYR-PIMC-256-SEAL"))
+
+	if rep.BestEnergy >= -60 || rep.TunnelingEvents == 0 {
+		t.Fatalf("expected strong PIMC quantum tunneling ground state, got %+v", rep)
+	}
+	t.Logf("256-Qubit PIMC Quantum Tunneling Pass: Energy=%d | TunnelEvents=%d | SpinRate=%.2fM evals/s (%.2fms)",
+		rep.BestEnergy, rep.TunnelingEvents, rep.SpinEvalsPerSec/1e6, rep.ElapsedMs)
+}

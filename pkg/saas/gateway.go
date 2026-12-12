@@ -295,5 +295,20 @@ func (g *Gateway) Handler() http.Handler {
 		_ = json.NewEncoder(w).Encode(rep)
 	})
 
+	mux.HandleFunc("/v1/quantum/pimc-tunnel", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req quantum.PIMCRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid PIMC request"}`, http.StatusBadRequest)
+			return
+		}
+		rep := quantum.RunPIMCTunnelingSolver(g.Engine, req, []byte("CA-BC-BURNABY-ZEPHYR-PIMC-V25"))
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(rep)
+	})
+
 	return mux
 }
