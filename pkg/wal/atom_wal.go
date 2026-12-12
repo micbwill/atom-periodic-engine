@@ -109,3 +109,17 @@ func VerifyAtomSegment(path string, initialCRC uint32) (finalCRC uint32, atoms u
 func (e *AtomEngine) Close() {
 	C.atom_wal_close(&e.raw)
 }
+
+// ReadAtoms pulls committed 64-byte Atoms directly from the C11 mmap ring by 1-based sequence ID.
+func (e *AtomEngine) ReadAtoms(startSeq uint64, maxCount uint32) ([]Atom, error) {
+	if maxCount == 0 {
+		return nil, nil
+	}
+	out := make([]Atom, maxCount)
+	ptr := (*C.Atom)(unsafe.Pointer(&out[0]))
+	rc := C.atom_wal_read_range(&e.raw, C.uint64_t(startSeq), ptr, C.uint32_t(maxCount))
+	if rc < 0 {
+		return nil, fmt.Errorf("atom_wal_read_range failed: errno %d", -rc)
+	}
+	return out[:int(rc)], nil
+}

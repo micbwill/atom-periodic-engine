@@ -77,3 +77,4 @@ uint64_t atom_wal_now_tsc(void);
 void atom_wal_close(AtomWal *wal);
 
 #endif
+int64_t atom_wal_read_range(const AtomWal *wal, uint64_t start_seq, Atom *out_buf, uint32_t max_count);

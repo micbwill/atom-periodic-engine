@@ -372,3 +372,29 @@ void atom_wal_close(AtomWal *wal) {
     if (wal->hot_fd > 0) close(wal->hot_fd);
     if (wal->dma_latency_fd >= 0) close(wal->dma_latency_fd);
 }
+int64_t atom_wal_read_range(const AtomWal *wal, uint64_t start_seq, Atom *out_buf, uint32_t max_count) {
+    if (!wal || !out_buf || start_seq == 0 || max_count == 0) return -EINVAL;
+    uint64_t start_idx = start_seq - 1;
+    uint64_t written = atomic_load_explicit(&wal->ctrl->write_idx, memory_order_acquire);
+    uint64_t cap = wal->ctrl->ring_atom_cap;
+
+    // Check if requested sequence has already been overwritten by a newer ring lap
+    if (written > cap && start_idx < (written - cap)) return -ERANGE;
+
+    uint32_t copied = 0;
+    for (uint32_t i = 0; i < max_count; i++) {
+        uint64_t idx = start_idx + i;
+        if (idx >= written) break;
+
+        const Atom *src = &wal->ring_atoms[idx & wal->ring_mask];
+        uint32_t expected_epoch = (uint32_t)(idx >> wal->ring_shift) + 1U;
+        uint32_t crc = atomic_load_explicit(&src->crc32c, memory_order_acquire);
+
+        if (src->magic != ATOM_MAGIC || src->wrap_epoch != expected_epoch || crc == 0) {
+            break;
+        }
+        memcpy(&out_buf[copied], src, sizeof(Atom));
+        copied++;
+    }
+    return (int64_t)copied;
+}

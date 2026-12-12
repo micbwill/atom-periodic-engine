@@ -18,6 +18,7 @@ type ClusterNode struct {
 	ViewNumber   atomic.Uint32
 	LocalSeq     atomic.Uint64
 	QuorumCommit atomic.Uint64
+	StateHash    atomic.Uint64 // Deterministic Replicated State Machine (RSM) digest
 	AckedByPeer1 atomic.Uint64
 	AckedByPeer2 atomic.Uint64
 	Engine       *wal.AtomEngine
@@ -26,42 +27,81 @@ type ClusterNode struct {
 	Peer2Addr    *net.UDPAddr
 }
 
+// ApplyDeterministicRSM transitions node state deterministically from committed Atoms.
+func (n *ClusterNode) ApplyDeterministicRSM(atoms []wal.Atom) {
+	h := n.StateHash.Load()
+	if h == 0 {
+		h = 14695981039346656037 // FNV-1a 64-bit offset basis
+	}
+	for i := range atoms {
+		h ^= atoms[i].SeqID
+		h *= 1099511628211
+		h ^= uint64(atoms[i].Species)
+		h *= 1099511628211
+		h ^= binary.LittleEndian.Uint64(atoms[i].Body[0:8])
+		h *= 1099511628211
+	}
+	n.StateHash.Store(h)
+}
+
+func (n *ClusterNode) sendWireBatch(atoms []wal.Atom, commitWatermark uint64, targets ...*net.UDPAddr) {
+	var buf bytes.Buffer
+	for i := range atoms {
+		frame := atoms[i]
+		frame.DeadlineTSC = commitWatermark
+		_ = binary.Write(&buf, binary.LittleEndian, &frame)
+		if buf.Len() >= 1280 {
+			for _, t := range targets {
+				if t != nil {
+					_, _ = n.Conn.WriteToUDP(buf.Bytes(), t)
+				}
+			}
+			buf.Reset()
+		}
+	}
+	if buf.Len() > 0 {
+		for _, t := range targets {
+			if t != nil {
+				_, _ = n.Conn.WriteToUDP(buf.Bytes(), t)
+			}
+		}
+	}
+}
+
 func (n *ClusterNode) ReplicateQuorum(batch []wal.Atom) {
 	if len(batch) == 0 {
 		return
 	}
 	_, _ = n.Engine.AppendAtoms(batch)
 	newSeq := n.LocalSeq.Add(uint64(len(batch)))
-	commitWatermark := n.QuorumCommit.Load()
-
-	var buf bytes.Buffer
 	for i := range batch {
-		frame := batch[i]
-		frame.SeqID = newSeq - uint64(len(batch)-1-i)
-		frame.DeadlineTSC = commitWatermark
-		_ = binary.Write(&buf, binary.LittleEndian, &frame)
+		batch[i].SeqID = newSeq - uint64(len(batch)-1-i)
+	}
+	n.ApplyDeterministicRSM(batch)
+	n.sendWireBatch(batch, n.QuorumCommit.Load(), n.Peer1Addr, n.Peer2Addr)
+}
 
-		if buf.Len() >= 1280 {
-			if n.Peer1Addr != nil {
-				_, _ = n.Conn.WriteToUDP(buf.Bytes(), n.Peer1Addr)
-			}
-			if n.Peer2Addr != nil {
-				_, _ = n.Conn.WriteToUDP(buf.Bytes(), n.Peer2Addr)
-			}
-			buf.Reset()
+// HealReplica reads missing Atoms directly from the Leader's C11 mmap ring and streams them to a lagging peer.
+func (n *ClusterNode) HealReplica(target *net.UDPAddr, peerCurrentSeq uint64) (int, error) {
+	headSeq := n.LocalSeq.Load()
+	healed := 0
+	cursor := peerCurrentSeq + 1
+
+	for cursor <= headSeq {
+		chunk, err := n.Engine.ReadAtoms(cursor, 128)
+		if err != nil || len(chunk) == 0 {
+			return healed, err
 		}
+		n.sendWireBatch(chunk, n.QuorumCommit.Load(), target)
+		healed += len(chunk)
+		cursor += uint64(len(chunk))
+		time.Sleep(500 * time.Microsecond)
 	}
-	if buf.Len() > 0 {
-		if n.Peer1Addr != nil {
-			_, _ = n.Conn.WriteToUDP(buf.Bytes(), n.Peer1Addr)
-		}
-		if n.Peer2Addr != nil {
-			_, _ = n.Conn.WriteToUDP(buf.Bytes(), n.Peer2Addr)
-		}
-	}
+	return healed, nil
 }
 
 func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
+	_ = wal.PinWorker(int(n.ID+1), uint32(n.ID+1))
 	pkt := make([]byte, 2048)
 	batch := make([]wal.Atom, 0, 32)
 
@@ -105,7 +145,9 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 						n.QuorumCommit.Store(a.DeadlineTSC)
 					}
 					a.DeadlineTSC = 0
-					batch = append(batch, a)
+					if a.SeqID == n.LocalSeq.Load()+uint64(len(batch))+1 {
+						batch = append(batch, a)
+					}
 				}
 			}
 
@@ -113,6 +155,7 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 				_, _ = n.Engine.AppendAtoms(batch)
 				lastSeq := batch[len(batch)-1].SeqID
 				n.LocalSeq.Store(lastSeq)
+				n.ApplyDeterministicRSM(batch)
 
 				var ack wal.Atom
 				ack.Magic = 0x41544F4D
