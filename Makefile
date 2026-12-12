@@ -1,0 +1,16 @@
+.PHONY: run rust wasm zig clean
+
+run:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/node
+
+rust:
+	cargo build --release --manifest-path rust_core/Cargo.toml
+
+wasm:
+	cargo build --release --target wasm32-unknown-unknown --manifest-path rust_core/Cargo.toml
+
+zig:
+	zig build
+
+clean:
+	rm -rf cold_atoms zig-out zig-cache /tmp/atom_lattice.wal rust_core/target

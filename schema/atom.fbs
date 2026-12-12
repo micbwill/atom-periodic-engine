@@ -1,0 +1,20 @@
+namespace Periodic;
+
+struct AtomHeader {
+  magic: uint32;
+  species: uint16;
+  valence_mask: uint16;
+  seq_id: uint64;
+  hlc_physical_ns: uint64;
+  deadline_tsc: uint64;
+  wrap_epoch: uint32;
+  prev_crc32c: uint32;
+}
+
+table AuxiliaryBlob {
+  atom_seq_id: uint64;
+  payload: [ubyte];
+  aria_label: string;
+}
+
+root_type AuxiliaryBlob;

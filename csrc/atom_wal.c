@@ -1,0 +1,374 @@
+#define _GNU_SOURCE
+#include "../../csrc/atom_wal.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <time.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/uio.h>
+#include <sys/syscall.h>
+#include <sched.h>
+#include <string.h>
+#include <errno.h>
+
+#ifdef __linux__
+#include <linux/futex.h>
+#include <linux/mempolicy.h>
+#endif
+#if defined(__x86_64__)
+#include <immintrin.h>
+#include <x86intrin.h>
+#endif
+
+typedef struct {
+    AtomWal *bound_wal;
+    uint64_t cur_idx;
+    uint64_t end_idx;
+    uint32_t worker_id;
+    uint32_t local_crc;
+} AtomTlab;
+
+static __thread AtomTlab tls_tlab = { NULL, 0, 0, 0, 0 };
+static inline size_t align4k(size_t n) { return (n + 4095ULL) & ~4095ULL; }
+
+uint64_t atom_wal_now_tsc(void) {
+#if defined(__x86_64__)
+    return __rdtsc();
+#elif defined(__aarch64__)
+    uint64_t val;
+    __asm__ __volatile__("mrs %0, cntvct_el0" : "=r"(val));
+    return val;
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+#endif
+}
+
+static uint64_t calibrate_tsc_hz(void) {
+    struct timespec t0, t1, req = { .tv_sec = 0, .tv_nsec = 10000000L };
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    uint64_t c0 = atom_wal_now_tsc();
+    nanosleep(&req, NULL);
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    uint64_t c1 = atom_wal_now_tsc();
+    uint64_t ns = (uint64_t)(t1.tv_sec - t0.tv_sec) * 1000000000ULL + (uint64_t)(t1.tv_nsec - t0.tv_nsec);
+    return ns > 0 ? ((c1 - c0) * 1000000000ULL) / ns : 1000000000ULL;
+}
+
+static inline uint32_t compute_atom_crc60(const Atom *a) {
+    const uint8_t *p = (const uint8_t *)a;
+    uint32_t crc = 0xFFFFFFFFU;
+#if defined(__x86_64__) && defined(__SSE4_2__)
+    for (int i = 0; i < 7; i++) {
+        uint64_t v;
+        memcpy(&v, p + i * 8, 8);
+        crc = (uint32_t)__builtin_ia32_crc32di(crc, v);
+    }
+    uint32_t tail;
+    memcpy(&tail, p + 56, 4);
+    crc = _mm_crc32_u32(crc, tail);
+#else
+    for (size_t i = 0; i < 60; i++) {
+        crc ^= p[i];
+        for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0x82F63B78U & -(crc & 1U));
+    }
+#endif
+    uint32_t res = ~crc;
+    return res == 0 ? 1U : res;
+}
+
+static inline void futex_wait(_Atomic uint32_t *addr, uint32_t val) {
+#ifdef __linux__
+    syscall(SYS_futex, addr, FUTEX_WAIT | FUTEX_PRIVATE_FLAG, val, NULL, NULL, 0);
+#else
+    (void)addr; (void)val; sched_yield();
+#endif
+}
+
+static inline void futex_wake_all(_Atomic uint32_t *addr) {
+#ifdef __linux__
+    syscall(SYS_futex, addr, FUTEX_WAKE | FUTEX_PRIVATE_FLAG, INT32_MAX, NULL, NULL, 0);
+#else
+    (void)addr;
+#endif
+}
+
+int atom_wal_pin_thread(int cpu_core, uint32_t worker_id) {
+    tls_tlab.worker_id = worker_id % MAX_WORKERS;
+#ifdef __linux__
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    CPU_SET(cpu_core, &set);
+    if (sched_setaffinity(0, sizeof(set), &set) < 0) return -errno;
+#endif
+    (void)cpu_core;
+    return 0;
+}
+static int open_next_cold_segment(AtomWal *wal) {
+    if (wal->cold_fd > 0) {
+        fsync(wal->cold_fd);
+        close(wal->cold_fd);
+    }
+    wal->segment_index++;
+    wal->segment_atoms_written = 0;
+
+    char path[512];
+    snprintf(path, sizeof(path), "%s/atoms_%08llu.wal",
+             wal->cold_dir, (unsigned long long)wal->segment_index);
+
+    int fd = open(path, O_RDWR | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return -errno;
+#ifdef __linux__
+    fallocate(fd, 0, 0, (off_t)(wal->ctrl->segment_max_atoms * sizeof(Atom)));
+#endif
+    wal->cold_fd = fd;
+    return 0;
+}
+
+int atom_wal_open(AtomWal *wal, const char *hot_path, const char *cold_dir,
+                  uint64_t ring_atom_cap_pow2, uint64_t segment_max_atoms, int numa_node) {
+    memset(wal, 0, sizeof(*wal));
+    if (ring_atom_cap_pow2 < 4096 || (ring_atom_cap_pow2 & (ring_atom_cap_pow2 - 1)) != 0) return -EINVAL;
+
+    wal->dma_latency_fd = open("/dev/cpu_dma_latency", O_WRONLY);
+    if (wal->dma_latency_fd >= 0) {
+        int32_t zero = 0;
+        if (write(wal->dma_latency_fd, &zero, sizeof(zero)) < 0) {
+            close(wal->dma_latency_fd);
+            wal->dma_latency_fd = -1;
+        }
+    }
+
+    mkdir(cold_dir, 0755);
+    strncpy(wal->cold_dir, cold_dir, sizeof(wal->cold_dir) - 1);
+
+    size_t ctrl_bytes = align4k(sizeof(AtomRingControl));
+    size_t ring_bytes = ring_atom_cap_pow2 * sizeof(Atom);
+    size_t total_size = ctrl_bytes + ring_bytes;
+
+    int hot_fd = open(hot_path, O_RDWR | O_CREAT | O_TRUNC, 0644);
+    if (hot_fd < 0) return -errno;
+    if (ftruncate(hot_fd, (off_t)total_size) < 0) { close(hot_fd); return -errno; }
+
+    int flags = MAP_SHARED;
+#ifdef MAP_POPULATE
+    flags |= MAP_POPULATE;
+#endif
+    uint8_t *base = mmap(NULL, total_size, PROT_READ | PROT_WRITE, flags, hot_fd, 0);
+    if (base == MAP_FAILED) { close(hot_fd); return -errno; }
+
+#ifdef __linux__
+    if (numa_node >= 0 && numa_node < 64) {
+        unsigned long nodemask = 1UL << numa_node;
+        syscall(SYS_mbind, base, total_size, MPOL_BIND, &nodemask, 64, MPOL_MF_STRICT | MPOL_MF_MOVE);
+    }
+#endif
+#ifdef MADV_HUGEPAGE
+    madvise(base, total_size, MADV_HUGEPAGE);
+#endif
+    mlock(base, total_size);
+
+    wal->hot_fd = hot_fd;
+    wal->mmap_base = base;
+    wal->mmap_total_size = total_size;
+    wal->ctrl = (AtomRingControl *)base;
+    wal->ring_atoms = (Atom *)(base + ctrl_bytes);
+    wal->ring_mask = ring_atom_cap_pow2 - 1;
+    wal->ring_shift = (uint32_t)__builtin_ctzll(ring_atom_cap_pow2);
+    wal->chain_crc = 0x12345678U;
+
+    memset(wal->ctrl, 0, sizeof(AtomRingControl));
+    wal->ctrl->magic = ATOM_MAGIC;
+    wal->ctrl->version = 1;
+    wal->ctrl->ring_atom_cap = ring_atom_cap_pow2;
+    wal->ctrl->segment_max_atoms = segment_max_atoms;
+    wal->ctrl->tsc_hz = calibrate_tsc_hz();
+
+    return open_next_cold_segment(wal);
+}
+
+static int reserve_atom_tlab(AtomWal *wal, uint64_t count_needed) {
+    uint64_t grant = (count_needed > TLAB_ATOM_COUNT) ? count_needed : TLAB_ATOM_COUNT;
+    uint64_t cap = wal->ctrl->ring_atom_cap;
+    if (grant > cap / 4) return -EMSGSIZE;
+
+    WorkerMetrics *wm = &wal->ctrl->metrics[tls_tlab.worker_id];
+    int spin = 0;
+
+    for (;;) {
+        uint64_t w = atomic_load_explicit(&wal->ctrl->write_idx, memory_order_relaxed);
+        uint64_t f = atomic_load_explicit(&wal->ctrl->flushed_idx, memory_order_acquire);
+
+        if ((w - f) + grant > cap) {
+            wm->ring_stalls++;
+            if (spin < 2000) {
+#if defined(__x86_64__)
+                _mm_pause();
+#endif
+                spin++;
+                continue;
+            }
+            atomic_store_explicit(&wal->ctrl->ring_full_futex, 1, memory_order_release);
+            f = atomic_load_explicit(&wal->ctrl->flushed_idx, memory_order_acquire);
+            if ((w - f) + grant > cap) futex_wait(&wal->ctrl->ring_full_futex, 1);
+            spin = 0;
+            continue;
+        }
+
+        if (atomic_compare_exchange_weak_explicit(
+                &wal->ctrl->write_idx, &w, w + grant,
+                memory_order_acq_rel, memory_order_relaxed)) {
+            tls_tlab.bound_wal = wal;
+            tls_tlab.cur_idx = w;
+            tls_tlab.end_idx = w + grant;
+            if (tls_tlab.local_crc == 0) tls_tlab.local_crc = wal->chain_crc;
+            return 0;
+        }
+    }
+}
+
+int64_t atom_wal_append_batch(AtomWal *wal, Atom *batch, uint32_t count) {
+    WorkerMetrics *wm = &wal->ctrl->metrics[tls_tlab.worker_id];
+    uint64_t now = atom_wal_now_tsc();
+    uint32_t committed = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        Atom *in = &batch[i];
+        if (in->deadline_tsc != 0 && now > in->deadline_tsc && (in->valence_mask & VALENCE_FUSE_SHED)) {
+            wm->atoms_shed++;
+            continue;
+        }
+
+        if (__builtin_expect(tls_tlab.bound_wal != wal || tls_tlab.cur_idx >= tls_tlab.end_idx, 0)) {
+            if (reserve_atom_tlab(wal, count - i) < 0) return -ENOSPC;
+        }
+
+        uint64_t idx = tls_tlab.cur_idx++;
+        Atom *dst = &wal->ring_atoms[idx & wal->ring_mask];
+        dst->magic           = ATOM_MAGIC;
+        dst->species         = in->species;
+        dst->valence_mask    = in->valence_mask;
+        dst->seq_id          = idx + 1;
+        dst->hlc_physical_ns = now;
+        dst->deadline_tsc    = in->deadline_tsc;
+        dst->wrap_epoch      = (uint32_t)(idx >> wal->ring_shift) + 1U;
+        dst->prev_crc32c     = tls_tlab.local_crc;
+        memcpy(dst->body, in->body, sizeof(dst->body));
+
+        uint32_t crc = compute_atom_crc60(dst);
+        tls_tlab.local_crc = crc;
+        atomic_store_explicit(&dst->crc32c, crc, memory_order_release);
+
+        wm->atoms_written++;
+        committed++;
+    }
+    return (int64_t)committed;
+}
+
+int64_t atom_wal_drain_batch(AtomWal *wal, uint64_t min_batch_atoms) {
+    uint64_t flushed = atomic_load_explicit(&wal->ctrl->flushed_idx, memory_order_relaxed);
+    uint64_t written = atomic_load_explicit(&wal->ctrl->write_idx, memory_order_acquire);
+
+    if (written <= flushed || (written - flushed) < min_batch_atoms) return 0;
+
+    uint64_t scan = flushed;
+    uint32_t latest_crc = wal->chain_crc;
+
+    while (scan < written) {
+        Atom *a = &wal->ring_atoms[scan & wal->ring_mask];
+        uint32_t expected_epoch = (uint32_t)(scan >> wal->ring_shift) + 1U;
+        if (a->magic != ATOM_MAGIC || a->wrap_epoch != expected_epoch) break;
+
+        uint32_t crc = atomic_load_explicit(&a->crc32c, memory_order_acquire);
+        if (crc == 0) break;
+
+        latest_crc = crc;
+        scan++;
+    }
+
+    if (scan <= flushed) return 0;
+
+    if (wal->segment_atoms_written >= wal->ctrl->segment_max_atoms) {
+        if (open_next_cold_segment(wal) < 0) return -EIO;
+    }
+
+    uint64_t atom_count = scan - flushed;
+    size_t total_bytes = (size_t)(atom_count * sizeof(Atom));
+    uint64_t start_slot = flushed & wal->ring_mask;
+    uint64_t cap = wal->ctrl->ring_atom_cap;
+
+    ssize_t n = 0;
+    if (start_slot + atom_count <= cap) {
+        n = write(wal->cold_fd, &wal->ring_atoms[start_slot], total_bytes);
+    } else {
+        uint64_t first_atoms = cap - start_slot;
+        uint64_t second_atoms = atom_count - first_atoms;
+        struct iovec iov[2] = {
+            { .iov_base = &wal->ring_atoms[start_slot], .iov_len = first_atoms * sizeof(Atom) },
+            { .iov_base = &wal->ring_atoms[0],          .iov_len = second_atoms * sizeof(Atom) }
+        };
+        n = writev(wal->cold_fd, iov, 2);
+    }
+
+    if (n < 0) return -errno;
+
+    uint64_t drained_atoms = (uint64_t)n / sizeof(Atom);
+    wal->segment_atoms_written += drained_atoms;
+    wal->chain_crc = latest_crc;
+    atomic_store_explicit(&wal->ctrl->flushed_idx, flushed + drained_atoms, memory_order_release);
+
+    if (atomic_exchange_explicit(&wal->ctrl->ring_full_futex, 0, memory_order_acq_rel) == 1) {
+        futex_wake_all(&wal->ctrl->ring_full_futex);
+    }
+    return (int64_t)drained_atoms;
+}
+int64_t atom_wal_verify_segment(const char *segment_path, uint32_t initial_crc,
+                                uint32_t *out_final_crc, uint64_t *out_atoms) {
+    int fd = open(segment_path, O_RDONLY);
+    if (fd < 0) return -errno;
+
+    struct stat st;
+    if (fstat(fd, &st) < 0 || st.st_size == 0) { close(fd); return -EINVAL; }
+
+    size_t sz = (size_t)st.st_size;
+    uint8_t *base = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (base == MAP_FAILED) { close(fd); return -errno; }
+
+    uint64_t max_slots = sz / sizeof(Atom);
+    const Atom *atoms = (const Atom *)base;
+    uint64_t valid = 0;
+    uint32_t rolling = initial_crc;
+    uint32_t last_epoch = 0;
+
+    for (uint64_t i = 0; i < max_slots; i++) {
+        const Atom *a = &atoms[i];
+        if (a->magic != ATOM_MAGIC) break;
+        if (a->wrap_epoch < last_epoch) { munmap(base, sz); close(fd); return -EILSEQ; }
+        uint32_t expected = compute_atom_crc60(a);
+        uint32_t actual = atomic_load_explicit(&a->crc32c, memory_order_relaxed);
+        if (expected != actual) { munmap(base, sz); close(fd); return -EBADMSG; }
+        rolling = actual;
+        last_epoch = a->wrap_epoch;
+        valid++;
+    }
+
+    munmap(base, sz);
+    close(fd);
+    if (out_final_crc) *out_final_crc = rolling;
+    if (out_atoms) *out_atoms = valid;
+    return (int64_t)valid;
+}
+
+void atom_wal_close(AtomWal *wal) {
+    if (wal->mmap_base) {
+        while (atom_wal_drain_batch(wal, 1) > 0) {}
+        if (wal->cold_fd > 0) { fsync(wal->cold_fd); close(wal->cold_fd); }
+        munlock(wal->mmap_base, wal->mmap_total_size);
+        munmap(wal->mmap_base, wal->mmap_total_size);
+    }
+    if (wal->hot_fd > 0) close(wal->hot_fd);
+    if (wal->dma_latency_fd >= 0) close(wal->dma_latency_fd);
+}
