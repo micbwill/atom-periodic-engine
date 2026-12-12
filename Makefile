@@ -89,3 +89,6 @@ release-all: rustbin
 	cp rust_core/target/release/atom-rust-edge dist/atom-rust-edge
 	tar -czf dist/atom-periodic-engine-v6.1.0-linux-amd64.tar.gz -C dist \
 		atom-node atom-e2e atom-bencharena atom-clusterledger atom-uringbench atom-slacheck atom-live atom-rust-edge
+
+saas:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/saas

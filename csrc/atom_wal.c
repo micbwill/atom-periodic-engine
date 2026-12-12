@@ -666,6 +666,23 @@ int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms) {
         offset_atoms += chunk_atoms;
     }
 
+    // Chain hardware IORING_OP_FSYNC onto the final write SQE via IOSQE_IO_LINK (1 syscall total)
+    if (submitted > 0) {
+        uint32_t last_sq = (tail - 1) & mask;
+        g_uring.sqes[last_sq].flags |= IOSQE_IO_LINK;
+
+        uint32_t fsync_idx = tail & mask;
+        struct io_uring_sqe *fsq = &g_uring.sqes[fsync_idx];
+        memset(fsq, 0, sizeof(*fsq));
+        fsq->opcode      = IORING_OP_FSYNC;
+        fsq->fd          = wal->cold_fd;
+        fsq->fsync_flags = IORING_FSYNC_DATASYNC;
+        fsq->user_data   = 0;
+        g_uring.sq_array[fsync_idx] = fsync_idx;
+        tail++;
+        submitted++;
+    }
+
     atomic_store_explicit((_Atomic uint32_t *)g_uring.sq_tail, tail, memory_order_release);
     int ret = (int)syscall(__NR_io_uring_enter, g_uring.ring_fd, submitted, submitted, IORING_ENTER_GETEVENTS, NULL, 0);
     if (ret < 0) return -errno;
