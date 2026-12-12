@@ -140,3 +140,6 @@ lineage:
 
 swh-harvest:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/swharvest
+
+swarm:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/swarm
