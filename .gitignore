@@ -2,3 +2,4 @@ cold_atoms/
 zig-out/
 zig-cache/
 rust_core/target/
+dist/

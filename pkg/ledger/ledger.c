@@ -20,6 +20,7 @@ _Static_assert(sizeof(Account) == 32, "Account must be 32 bytes (2 per cache lin
 typedef struct {
     Account *accounts;
     uint32_t max_accounts;
+    uint64_t next_seq;
     uint64_t committed_tx;
     uint64_t rejected_tx;
     uint64_t total_volume;
@@ -43,15 +44,14 @@ void ledger_seed_account(AtomLedger *l, uint32_t id, uint64_t initial_credits, u
     l->accounts[id].flags = flags;
 }
 
-void ledger_get_account(const AtomLedger *l, uint32_t id, uint64_t *debits, uint64_t *credits, uint32_t *txs) {
+void ledger_get_account(const AtomLedger *l, uint32_t id, uint64_t *debits, uint64_t *credits, uint32_t *txs, uint64_t *last_seq) {
     if (!l || id >= l->max_accounts) return;
-    if (debits) *debits = l->accounts[id].debits_posted;
-    if (credits) *credits = l->accounts[id].credits_posted;
-    if (txs) *txs = l->accounts[id].tx_count;
+    if (debits)   *debits   = l->accounts[id].debits_posted;
+    if (credits)  *credits  = l->accounts[id].credits_posted;
+    if (txs)      *txs      = l->accounts[id].tx_count;
+    if (last_seq) *last_seq = l->accounts[id].last_seq;
 }
 
-// Executes a batch of 64-byte double-entry transfer Atoms with strict ACID overdraft & conservation invariants,
-// and commits valid transfers directly into the lock-free AtomWal.
 uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t count) {
     uint32_t ok_count = 0;
 
@@ -74,7 +74,6 @@ uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t
         Account *dr = &l->accounts[debit_id];
         Account *cr = &l->accounts[credit_id];
 
-        // Enforce strict no-overdraft invariant if requested on transfer or account
         if ((tx_flags | dr->flags) & FLAG_NO_OVERDRAFT) {
             if (dr->credits_posted < dr->debits_posted + amount) {
                 l->rejected_tx++;
@@ -82,16 +81,20 @@ uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t
             }
         }
 
-        // Atomic double-entry state transition
+        uint64_t seq = ++l->next_seq;
+        a->deadline_tsc = dr->last_seq;
+        a->valence_mask &= ~VALENCE_FUSE_SHED;
+
         dr->debits_posted  += amount;
         dr->tx_count++;
+        dr->last_seq = seq;
+
         cr->credits_posted += amount;
         cr->tx_count++;
 
         l->committed_tx++;
         l->total_volume += amount;
 
-        // Compact valid transfers in-place for zero-copy WAL persistence
         if (ok_count != i) {
             batch[ok_count] = *a;
         }
@@ -106,8 +109,8 @@ uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t
 
 void ledger_stats(const AtomLedger *l, uint64_t *committed, uint64_t *rejected, uint64_t *volume) {
     if (committed) *committed = l->committed_tx;
-    if (rejected) *rejected = l->rejected_tx;
-    if (volume) *volume = l->total_volume;
+    if (rejected)  *rejected  = l->rejected_tx;
+    if (volume)    *volume    = l->total_volume;
 }
 
 void ledger_free(AtomLedger *l) {
