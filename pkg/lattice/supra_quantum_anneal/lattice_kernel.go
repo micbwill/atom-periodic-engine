@@ -4,7 +4,7 @@ package supra_quantum_anneal
 const (
 	LatticeID      = "lat-supra-quantum-anneal"
 	Tier           = "TIER_3_SUPRA_MOLECULAR_LATTICE"
-	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-quantum-anneal, domains=2, cpu_only=true)"
+	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-quantum-anneal, domains=4, cpu_only=true)"
 )
 
 // EvaluateClosure executes the formally verified Tier-3 macro-capability check.

@@ -1,0 +1,35 @@
+{
+  "tier": "TIER_4_AUTONOMOUS_CONSTELLATION",
+  "active_nodes": [
+    {
+      "lattice_id": "lat-supra-distributed-kv",
+      "invariant": "INV_DETERMINISTIC_CLOSURE(supra-distributed-kv, domains=2, cpu_only=true)",
+      "closure_hash": 11400714819323204283
+    },
+    {
+      "lattice_id": "lat-supra-formal-assurance",
+      "invariant": "INV_DETERMINISTIC_CLOSURE(supra-formal-assurance, domains=2, cpu_only=true)",
+      "closure_hash": 11400714819323204280
+    },
+    {
+      "lattice_id": "lat-supra-kernel-hypervisor",
+      "invariant": "INV_DETERMINISTIC_CLOSURE(supra-kernel-hypervisor, domains=3, cpu_only=true)",
+      "closure_hash": 11400714819323204281
+    },
+    {
+      "lattice_id": "lat-supra-perception-codec",
+      "invariant": "INV_DETERMINISTIC_CLOSURE(supra-perception-codec, domains=2, cpu_only=true)",
+      "closure_hash": 11400714819323204286
+    },
+    {
+      "lattice_id": "lat-supra-quantum-anneal",
+      "invariant": "INV_DETERMINISTIC_CLOSURE(supra-quantum-anneal, domains=2, cpu_only=true)",
+      "closure_hash": 11400714819323204287
+    }
+  ],
+  "quantum_energy": -22,
+  "quantum_tunneling": 26,
+  "fused_signature": "0x892DFF70DCD44002",
+  "head_seq": 51,
+  "head_crc32c": "0xD0587EBA"
+}
