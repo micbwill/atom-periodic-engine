@@ -23,9 +23,9 @@ func TestDoubleEntryConservationAndAccountHistory(t *testing.T) {
 	l.SeedAccount(2, 0, ledger.FlagNoOverdraft)
 
 	batch := make([]wal.Atom, 3)
-	ledger.EncodeTransfer(&batch[0], 1, 2, 600, ledger.FlagNoOverdraft) // Seq 1: Acct 1 -> 2 (600)
-	ledger.EncodeTransfer(&batch[1], 1, 2, 500, ledger.FlagNoOverdraft) // Rejected overdraft
-	ledger.EncodeTransfer(&batch[2], 1, 2, 150, ledger.FlagNoOverdraft) // Seq 2: Acct 1 -> 2 (150)
+	ledger.EncodeTransfer(&batch[0], 1, 2, 600, ledger.FlagNoOverdraft)
+	ledger.EncodeTransfer(&batch[1], 1, 2, 500, ledger.FlagNoOverdraft)
+	ledger.EncodeTransfer(&batch[2], 1, 2, 150, ledger.FlagNoOverdraft)
 
 	committed := l.ExecuteBatch(eng, batch)
 	if committed != 2 {
@@ -38,7 +38,6 @@ func TestDoubleEntryConservationAndAccountHistory(t *testing.T) {
 		t.Fatalf("unexpected account 1 state: bal=%d lastSeq=%d", c1-d1, lastSeq)
 	}
 
-	// Walk Account 1's O(K) backward linked history chain directly on mmap NVMe segment
 	segs, _ := filepath.Glob(filepath.Join(cold, "atoms_*.wal"))
 	hist, err := l.TraceAccountHistory(segs[0], 1, 10)
 	if err != nil || len(hist) != 2 {

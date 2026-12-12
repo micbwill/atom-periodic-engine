@@ -54,12 +54,10 @@ void ledger_get_account(const AtomLedger *l, uint32_t id, uint64_t *debits, uint
 
 uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t count) {
     uint32_t ok_count = 0;
-
     for (uint32_t i = 0; i < count; i++) {
         Atom *a = &batch[i];
         uint32_t debit_id, credit_id, tx_flags;
         uint64_t amount;
-
         memcpy(&debit_id,  a->body + 0,  4);
         memcpy(&credit_id, a->body + 4,  4);
         memcpy(&amount,    a->body + 8,  8);
@@ -70,17 +68,14 @@ uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t
             l->rejected_tx++;
             continue;
         }
-
         Account *dr = &l->accounts[debit_id];
         Account *cr = &l->accounts[credit_id];
-
         if ((tx_flags | dr->flags) & FLAG_NO_OVERDRAFT) {
             if (dr->credits_posted < dr->debits_posted + amount) {
                 l->rejected_tx++;
                 continue;
             }
         }
-
         uint64_t seq = ++l->next_seq;
         a->deadline_tsc = dr->last_seq;
         a->valence_mask &= ~VALENCE_FUSE_SHED;
@@ -94,16 +89,10 @@ uint32_t ledger_execute_batch(AtomLedger *l, AtomWal *wal, Atom *batch, uint32_t
 
         l->committed_tx++;
         l->total_volume += amount;
-
-        if (ok_count != i) {
-            batch[ok_count] = *a;
-        }
+        if (ok_count != i) batch[ok_count] = *a;
         ok_count++;
     }
-
-    if (wal && ok_count > 0) {
-        atom_wal_append_batch(wal, batch, ok_count);
-    }
+    if (wal && ok_count > 0) atom_wal_append_batch(wal, batch, ok_count);
     return ok_count;
 }
 
