@@ -110,3 +110,24 @@ fabric:
 
 quantum:
 	CGO_ENABLED=1 go test -v ./pkg/quantum
+
+recover-drops:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/recoverdrops
+
+wizard:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/wizard
+
+wizard-train:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/wizard --train
+
+council:
+	CGO_ENABLED=1 go test -v ./pkg/council
+
+completion:
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o ./epistemic ./cmd/epistemic && ./epistemic completion > scripts/epistemic_completion.bash
+
+derive:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/autogen && CGO_ENABLED=1 go build -ldflags="-s -w" -o ./ep ./cmd/epistemic && cp ./ep ./epistemic && ./ep completion > scripts/epistemic_completion.bash && $(MAKE) --no-print-directory docs
+
+docs:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/docgen

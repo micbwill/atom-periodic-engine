@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 
 	"atom-periodic-engine/pkg/export"
+	"atom-periodic-engine/pkg/corridors"
 	"atom-periodic-engine/pkg/fabric"
 	"atom-periodic-engine/pkg/ledger"
 	"atom-periodic-engine/pkg/quantum"
@@ -306,6 +307,49 @@ func (g *Gateway) Handler() http.Handler {
 			return
 		}
 		rep := quantum.RunPIMCTunnelingSolver(g.Engine, req, []byte("CA-BC-BURNABY-ZEPHYR-PIMC-V25"))
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(rep)
+	})
+
+	mux.HandleFunc("/v1/corridors/ingest", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			CorridorName string `json:"corridor_name"`
+			CurrentTSC   uint64 `json:"current_tsc"`
+			Frames       []struct {
+				Type        string `json:"type"` // "rail", "aero", "maritime", "radar"
+				SeqID       uint64 `json:"seq_id"`
+				DeadlineTSC uint64 `json:"deadline_tsc"`
+				ID          uint32 `json:"id"`
+				MetricA     uint32 `json:"metric_a"`
+				MetricB     uint32 `json:"metric_b"`
+			} `json:"frames"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid corridor payload"}`, http.StatusBadRequest)
+			return
+		}
+		atoms := make([]wal.Atom, 0, len(req.Frames))
+		for _, f := range req.Frames {
+			switch f.Type {
+			case "rail":
+				atoms = append(atoms, corridors.EncodeRailAtom(f.SeqID, f.DeadlineTSC, corridors.RailFrame{TrainID: f.ID, MilepostMm: f.MetricA, SpeedCmSec: f.MetricB}))
+			case "aero":
+				atoms = append(atoms, corridors.EncodeAeroADSBAtom(f.SeqID, f.DeadlineTSC, corridors.AeroFrame{ICAO24: f.ID, AltFeet: int32(f.MetricA)}))
+			case "maritime":
+				atoms = append(atoms, corridors.EncodeMaritimeAISAtom(f.SeqID, corridors.MaritimeFrame{MMSI: f.ID, ContainerTEU: f.MetricA}))
+			case "radar":
+				atoms = append(atoms, corridors.EncodeRadarTrackAtom(f.SeqID, f.DeadlineTSC, corridors.RadarTrack{ArrayID: f.ID, RangeCm: f.MetricA}))
+			}
+		}
+		rep, err := corridors.IngestCorridorStream(g.Engine, req.CorridorName, atoms, req.CurrentTSC, g.K0, g.K1)
+		if err != nil {
+			http.Error(w, `{"error":"corridor ingest failed"}`, http.StatusUnprocessableEntity)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(rep)
 	})
