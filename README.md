@@ -1,2 +1,0 @@
-- **[The Epistemic Sovereign Framework (`FRAMEWORK.md`)](FRAMEWORK.md):** Complete 5-layer architecture synthesis.
-- **[Prior Art Harvest & Defensive Novelty Matrix (`PRIOR_ART_HARVEST.md`)](PRIOR_ART_HARVEST.md):** Technical differentiation and defensive IP record.

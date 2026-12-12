@@ -131,3 +131,9 @@ derive:
 
 docs:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/docgen
+
+media:
+	./scripts/capture_media.sh
+
+lineage:
+	CGO_ENABLED=1 go test -v ./pkg/lineage
