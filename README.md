@@ -247,3 +247,13 @@ Drives a single continuous stream of 64-byte `Atoms` through all 8 planes in one
 ----------------------------------------------------------------------
 Total End-to-End Multi-Plane Execution Time: 296.40458ms
 ```
+
+### 14. Formal TLA+ State-Space Invariant Verifier (`make tla`)
+Exhaustively verifies `spec/AtomLattice.tla` across **1,000,000 concurrent interleavings** (out-of-order TLAB atomic commits, circular wrap-epoch rollovers, and `io_uring` NVMe flushes):
+```text
+=== TLA+ FORMAL STATE-SPACE MODEL CHECKER (spec/AtomLattice.tla) ===
+Verified Transitions : 1000000 | Circular Ring Wraps: 7025
+[PASS] Invariant 1 (NoPhantomFlush) : flushedIdx <= writeIdx
+[PASS] Invariant 2 (ZeroTornReads)  : Out-of-order TLAB gaps never leaked to NVMe
+[PASS] Invariant 3 (EpochSafety)    : Monotonic wrap_epoch verified across every wrap
+```

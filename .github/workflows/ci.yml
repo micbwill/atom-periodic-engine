@@ -23,7 +23,7 @@ jobs:
 
       - name: Run Unit Tests & Benchmarks
         run: |
-          make test
+          make test && make tla
           make run
           make enterprise
 
