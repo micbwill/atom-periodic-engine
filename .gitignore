@@ -4,3 +4,5 @@ zig-cache/
 rust_core/target/
 dist/
 dist/
+.zig-cache/
+rust_core/Cargo.lock

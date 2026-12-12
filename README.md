@@ -208,3 +208,12 @@ Invokes `SYS_io_uring_setup` and `SYS_io_uring_enter` directly from C11 (zero `l
 Verified io_uring Atoms : 9999360 across 3 segments in 415.968603ms
 Sustained io_uring Rate : 24.04 M Atoms/sec | 1.43 GB/sec (16x 64KB SQEs per Syscall)
 ```
+
+### 11. Zero-Drop 3-Node `SipHash-2-4` Quorum ACID Ledger (`make clusterledger`)
+Combines the cache-aligned double-entry ledger (`pkg/ledger`), register-only `SipHash-2-4` MAC authentication (`pkg/crypto`), and vectorized Linux `sendmmsg`/`recvmmsg` UDP transport (`pkg/federation`) across a 3-node Flexible Paxos cluster with 16 MB socket buffers:
+```text
+=== 3-NODE QUORUM REPLICATED ACID LEDGER BENCHMARK ===
+Quorum-Committed Transfers : 256000 | Rejected: 0 | Volume: \$128.00K
+Primary Seq: 256000 | Quorum Watermark: 256000 | Node1 Seq: 256000 | Node2 Seq: 256000
+End-to-End Quorum TPS      : 0.52 Million Replicated ACID Transfers/sec (492.882995ms)
+```
