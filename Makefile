@@ -23,3 +23,6 @@ chaostest:
 
 cockpit:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/cockpit
+
+timetravel:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/timetravel
