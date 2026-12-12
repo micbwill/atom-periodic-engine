@@ -17,3 +17,6 @@ clean:
 
 fedtest:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/fedtest
+
+chaostest:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/chaostest
