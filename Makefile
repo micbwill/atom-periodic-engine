@@ -73,3 +73,6 @@ release:
 rustbin:
 	cargo build --release --bin atom-rust-edge --manifest-path rust_core/Cargo.toml
 	cp rust_core/target/release/atom-rust-edge dist/ 2>/dev/null || true
+
+shardbench:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/shardbench
