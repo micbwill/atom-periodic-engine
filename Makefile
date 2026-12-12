@@ -47,3 +47,6 @@ ledgerbench:
 
 clusterledger:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/clusterledger
+
+slacheck:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/slacheck
