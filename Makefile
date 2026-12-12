@@ -60,15 +60,6 @@ directbench:
 uringbench:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/uringbench
 
-release:
-	mkdir -p dist
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-node ./cmd/node
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-slacheck ./cmd/slacheck
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-clusterledger ./cmd/clusterledger
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-directbench ./cmd/directbench
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-uringbench ./cmd/uringbench
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-live ./cmd/live
-	tar -czf dist/atom-periodic-engine-v4.0.0-linux-amd64.tar.gz -C dist atom-node atom-slacheck atom-clusterledger atom-directbench atom-uringbench atom-live
 
 rustbin:
 	cargo build --release --bin atom-rust-edge --manifest-path rust_core/Cargo.toml
@@ -82,3 +73,19 @@ bencharena:
 
 e2e:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/e2e
+
+tla:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/modelcheck
+
+release-all: rustbin
+	mkdir -p dist
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-node ./cmd/node
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-e2e ./cmd/e2e
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-bencharena ./cmd/bencharena
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-clusterledger ./cmd/clusterledger
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-uringbench ./cmd/uringbench
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-slacheck ./cmd/slacheck
+	CGO_ENABLED=1 go build -ldflags="-s -w" -o dist/atom-live ./cmd/live
+	cp rust_core/target/release/atom-rust-edge dist/atom-rust-edge
+	tar -czf dist/atom-periodic-engine-v6.1.0-linux-amd64.tar.gz -C dist \
+		atom-node atom-e2e atom-bencharena atom-clusterledger atom-uringbench atom-slacheck atom-live atom-rust-edge
