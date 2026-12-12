@@ -20,3 +20,6 @@ fedtest:
 
 chaostest:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/chaostest
+
+cockpit:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/cockpit
