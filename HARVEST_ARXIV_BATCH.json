@@ -1,0 +1,54 @@
+{
+  "head_crc32c": "0x6F11CBBE",
+  "head_seq": 67,
+  "papers": [
+    {
+      "arxiv_id": "2611.24269v1",
+      "title": "Keeping Up with the Kernel: Can LLMs Adapt Linux Drivers to Interface Changes?",
+      "category": "cs.SE",
+      "target_module": "pkg/shadow"
+    },
+    {
+      "arxiv_id": "2611.24496v1",
+      "title": "Harvesting Expert-Parallel Bubbles for Fine-Tuning",
+      "category": "cs.OS",
+      "target_module": "pkg/gpu"
+    },
+    {
+      "arxiv_id": "2611.24549v1",
+      "title": "TTL Approximations for a Family of CLOCK-Like Cache Replacement Policies",
+      "category": "cs.OS",
+      "target_module": "pkg/ledger"
+    },
+    {
+      "arxiv_id": "2611.25112v2",
+      "title": "TripleKV: Predict, Prefetch, Protect - KV Cache Management for AI Agents",
+      "category": "cs.DC",
+      "target_module": "pkg/wal"
+    },
+    {
+      "arxiv_id": "2611.26980v1",
+      "title": "Contexture: Runtime Context Eviction for High-Throughput Agent Serving",
+      "category": "cs.DC",
+      "target_module": "pkg/agentbus"
+    },
+    {
+      "arxiv_id": "2611.27225v1",
+      "title": "Self-Hosted WebAssembly Runtime for Runtime-Neutral Checkpoint/Restore in Edge-Cloud Continuum",
+      "category": "cs.OS",
+      "target_module": "pkg/federation"
+    },
+    {
+      "arxiv_id": "2611.27320v1",
+      "title": "Bring Cloud-Native Networking to FreeBSD Jails: Porting Calico from Linux",
+      "category": "cs.OS",
+      "target_module": "pkg/fabric"
+    },
+    {
+      "arxiv_id": "2611.27827v1",
+      "title": "A code-level survey of CPU scheduling mechanisms in open-source embedded hypervisors",
+      "category": "cs.OS",
+      "target_module": "pkg/kernel"
+    }
+  ]
+}

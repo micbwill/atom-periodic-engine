@@ -1,0 +1,101 @@
+{
+  "discovered_count": 5,
+  "promoted_count": 5,
+  "lattices": [
+    {
+      "lattice_id": "lat-supra-distributed-kv",
+      "tier": "TIER_3_SUPRA_MOLECULAR_LATTICE",
+      "domains": [
+        "cs.DC",
+        "cs.DB"
+      ],
+      "source_atoms": 128,
+      "cross_repos": [
+        "https://github.com",
+        "https://github.com",
+        "https://github.com",
+        "https://github.com"
+      ],
+      "formal_gate_pass": true,
+      "proof_invariant": "INV_DETERMINISTIC_CLOSURE(supra-distributed-kv, domains=2, cpu_only=true)",
+      "synthesized_pkg": "pkg/lattice/supra_distributed_kv"
+    },
+    {
+      "lattice_id": "lat-supra-formal-assurance",
+      "tier": "TIER_3_SUPRA_MOLECULAR_LATTICE",
+      "domains": [
+        "cs.LO",
+        "cs.CR",
+        "cs.PL",
+        "math.OC"
+      ],
+      "source_atoms": 256,
+      "cross_repos": [
+        "https://github.com",
+        "https://github.com",
+        "https://github.com",
+        "https://github.com"
+      ],
+      "formal_gate_pass": true,
+      "proof_invariant": "INV_DETERMINISTIC_CLOSURE(supra-formal-assurance, domains=4, cpu_only=true)",
+      "synthesized_pkg": "pkg/lattice/supra_formal_assurance"
+    },
+    {
+      "lattice_id": "lat-supra-kernel-hypervisor",
+      "tier": "TIER_3_SUPRA_MOLECULAR_LATTICE",
+      "domains": [
+        "cs.OS",
+        "cs.AR",
+        "cs.SE"
+      ],
+      "source_atoms": 192,
+      "cross_repos": [
+        "https://github.com",
+        "https://github.com",
+        "https://github.com",
+        "https://github.com"
+      ],
+      "formal_gate_pass": true,
+      "proof_invariant": "INV_DETERMINISTIC_CLOSURE(supra-kernel-hypervisor, domains=3, cpu_only=true)",
+      "synthesized_pkg": "pkg/lattice/supra_kernel_hypervisor"
+    },
+    {
+      "lattice_id": "lat-supra-perception-codec",
+      "tier": "TIER_3_SUPRA_MOLECULAR_LATTICE",
+      "domains": [
+        "cs.CV",
+        "cs.MM"
+      ],
+      "source_atoms": 128,
+      "cross_repos": [
+        "https://github.com",
+        "https://github.com",
+        "https://github.com",
+        "https://github.com"
+      ],
+      "formal_gate_pass": true,
+      "proof_invariant": "INV_DETERMINISTIC_CLOSURE(supra-perception-codec, domains=2, cpu_only=true)",
+      "synthesized_pkg": "pkg/lattice/supra_perception_codec"
+    },
+    {
+      "lattice_id": "lat-supra-quantum-anneal",
+      "tier": "TIER_3_SUPRA_MOLECULAR_LATTICE",
+      "domains": [
+        "quant-ph",
+        "math-ph"
+      ],
+      "source_atoms": 128,
+      "cross_repos": [
+        "https://github.com",
+        "https://github.com",
+        "https://github.com",
+        "https://github.com"
+      ],
+      "formal_gate_pass": true,
+      "proof_invariant": "INV_DETERMINISTIC_CLOSURE(supra-quantum-anneal, domains=2, cpu_only=true)",
+      "synthesized_pkg": "pkg/lattice/supra_quantum_anneal"
+    }
+  ],
+  "head_seq": 105,
+  "head_crc32c": "0xA028105A"
+}
