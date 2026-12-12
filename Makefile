@@ -14,3 +14,6 @@ zig:
 
 clean:
 	rm -rf cold_atoms zig-out zig-cache /tmp/atom_lattice.wal rust_core/target
+
+fedtest:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/fedtest

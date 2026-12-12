@@ -26,6 +26,9 @@ jobs:
       - name: Run C11 + Go Benchmark & DST Segment Verification
         run: make run
 
+      - name: Run East-West 2-Node UDP Federation Test
+        run: make fedtest
+
       - name: Build Rust Native StaticLib & WebAssembly Edge Module
         run: |
           make rust
