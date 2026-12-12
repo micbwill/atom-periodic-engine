@@ -2,18 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Atom Periodic Engine — WebXR Spatial Lattice</title>
+  <title>Atom Periodic Engine — Live WebXR Spatial Lattice</title>
   <style>
-    body { margin: 0; background: #090d16; color: #f8fafc; font-family: monospace; }
-    #hud { position: absolute; top: 16px; left: 16px; background: rgba(15,23,42,0.85); padding: 12px 16px; border: 1px solid #334155; }
+    body { margin: 0; background: #060913; color: #f8fafc; font-family: monospace; overflow: hidden; }
+    #hud {
+      position: absolute; top: 16px; left: 16px; z-index: 10;
+      background: rgba(15, 23, 42, 0.9); padding: 14px 18px;
+      border: 1px solid #38bdf8; border-radius: 6px; max-width: 460px;
+    }
+    button {
+      margin-top: 10px; margin-right: 6px; padding: 8px 12px; background: #0284c7; color: #fff;
+      border: 1px solid #7dd3fc; border-radius: 4px; font-family: monospace; cursor: pointer;
+    }
+    button:focus { outline: 3px solid #f59e0b; }
   </style>
 </head>
 <body>
-  <div id="hud" role="region" aria-live="polite" aria-label="Spatial Atom Lattice Telemetry">
-    <strong>ATOM PERIODIC ENGINE // WEBXR SPATIAL VIEW</strong><br/>
-    <span id="status">Load spatial_scene.json to inspect 64-byte Atoms in 3D/VR</span>
-  </div>
-  <canvas id="c"></canvas>
+  <main id="hud" role="region" aria-label="Atom Periodic Engine Live Telemetry">
+    <strong>ATOM PERIODIC ENGINE // BIDIRECTIONAL VR/AR LATTICE</strong><br/>
+    <p id="status" role="status" aria-live="polite">Connecting to C11/Go Atom stream...</p>
+    <button id="forgeBtn" aria-label="Forge and inject a 64-byte binary Atom into C11 WAL">
+      [Forge 64B Binary Atom]
+    </button>
+    <button id="pdfBtn" onclick="window.open('/audit.pdf', '_blank')" aria-label="Generate cryptographic PDF audit certificate">
+      [Export Live PDF Audit]
+    </button>
+  </main>
+  <canvas id="c" aria-label="3D Helical Lattice of 64-byte Atoms"></canvas>
+
   <script type="module">
     import * as THREE from 'https://unpkg.com';
     import { VRButton } from 'https://unpkg.com';
@@ -25,18 +41,53 @@
     renderer.xr.enabled = true;
     document.body.appendChild(VRButton.createButton(renderer));
 
-    const geo = new THREE.BoxGeometry(0.06, 0.06, 0.06);
-    fetch('./spatial_scene.json').then(r => r.json()).then(nodes => {
-      nodes.forEach(n => {
+    const latticeGroup = new THREE.Group();
+    scene.add(latticeGroup);
+
+    const geo = new THREE.BoxGeometry(0.05, 0.05, 0.05);
+    const statusEl = document.getElementById('status');
+    let totalRendered = 0;
+
+    function addNodes(nodes) {
+      for (const n of nodes) {
         const mat = new THREE.MeshBasicMaterial({ color: n.color });
         const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);
-        scene.add(mesh);
-      });
-      document.getElementById('status').textContent = `Rendered ${nodes.length} 64-byte Atoms in Spatial Lattice`;
-    }).catch(() => {});
+        mesh.position.set(n.pos[0], (n.pos[1] % 2.4) - 0.6, n.pos[2]);
+        latticeGroup.add(mesh);
+        totalRendered++;
+      }
+      if (latticeGroup.children.length > 2048) {
+        latticeGroup.children.splice(0, latticeGroup.children.length - 2048);
+      }
+      const last = nodes[nodes.length - 1];
+      statusEl.textContent = `Live Stream: ${totalRendered} Atoms | Latest: ${last.aria_label}`;
+    }
 
-    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    // Forge an exact 64-byte cache-line Atom in browser memory and POST as raw binary
+    document.getElementById('forgeBtn').addEventListener('click', async () => {
+      const buf = new ArrayBuffer(64);
+      const view = new DataView(buf);
+      view.setUint32(0, 0x41544F4D, true); // ATOM_MAGIC
+      view.setUint16(4, 0x0002, true);     // Focus Species
+      view.setUint16(6, 0x0007, true);     // DURABLE | FEDERATED | ACCESSIBLE
+      view.setBigUint64(40, BigInt(Date.now()), true);
+      await fetch('/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: buf
+      });
+    });
+
+    const es = new EventSource('/stream');
+    es.onmessage = (ev) => addNodes(JSON.parse(ev.data));
+    es.onerror = () => {
+      fetch('./spatial_scene.json').then(r => r.json()).then(addNodes).catch(() => {});
+    };
+
+    renderer.setAnimationLoop(() => {
+      latticeGroup.rotation.y += 0.004;
+      renderer.render(scene, camera);
+    });
   </script>
 </body>
 </html>
