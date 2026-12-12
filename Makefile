@@ -79,3 +79,6 @@ shardbench:
 
 bencharena:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/bencharena
+
+e2e:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/e2e
