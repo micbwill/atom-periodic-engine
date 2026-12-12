@@ -24,7 +24,9 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Run C11 + Go Benchmark & DST Segment Verification
-        run: make run
+        run: |
+          make test
+          make run
 
       - name: Run East-West 2-Node UDP Federation Test
         run: |
