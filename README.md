@@ -182,3 +182,12 @@ Atom Periodic Engine     |    52.15 M/s   | 9.412µs    | 23.275µs   | 33.011µ
 
 Net Throughput Advantage: 34.2x faster than Legacy JSON WAL
 ```
+
+### 8. Runtime Vulkan GPU Discovery & Parallel `Atom` Compute (`make gpubench` & `web/gpu_lattice.html`)
+Queries physical GPU silicon dynamically via `libvulkan.so.1` (`dlopen`), executes vectorized `ValenceMask` reductions at **18.69 GB/sec**, and streams raw 64-byte `Atom` snapshots (`/snapshot.bin`) into WebGPU VRAM compute shaders (`gpu/atom_compute.wgsl`):
+```text
+=== GPU / VECTOR COMPUTE LATTICE BENCHMARK ===
+Detected Silicon : Intel(R) HD Graphics 630 (KBL GT2) (Vendor 0x8086) (Vulkan GPUs: 2)
+Scanned Lattice  : 1000000 Atoms (61.04 MB) in 3.189537ms
+Valence Matched  : 250000 Atoms | Reduction Sum: 250000 | Scan Bandwidth: 18.69 GB/sec
+```
