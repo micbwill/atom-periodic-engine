@@ -44,3 +44,6 @@ gpubench:
 
 ledgerbench:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/ledgerbench
+
+clusterledger:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/clusterledger
