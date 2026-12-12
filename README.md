@@ -229,10 +229,21 @@ Architecture                     | Throughput    | p50 Batch   | p99 Batch   | p
 3. LSM Memtable + Framed WAL     |     4.37 M/s  | 110.129µs   | 242.246µs   | 290.343µs  
 4. Legacy JSON + BufIO           |     2.85 M/s  | 164.281µs   | 437.534µs   | 523.013µs  
 5. SQLite3 (WAL + Sync=NORMAL)   |     0.47 M/s  | 1.089692ms  | 1.089692ms  | 1.089692ms 
-```
 
-### 13. End-to-End 8-Plane Unified Pipeline (`make e2e`)
-Drives a single continuous stream of 64-byte `Atoms` through every architectural plane in one pass (XDP wire gate → double-entry ACID ledger → `SipHash-2-4` + `sendmmsg` 3-node Paxos quorum → Linux `io_uring` `O_DIRECT` NVMe → Vulkan GPU compute → ISO PDF 1.4 compliance certificate → WebXR 3D spatial scene → standalone Rust `atom-rust-edge` verification):
-```bash
-make e2e
+### 13. End-to-End 8-Plane Unified Pipeline (`make e2e` — 296.4ms Full Pass)
+Drives a single continuous stream of 64-byte `Atoms` through all 8 planes in one pass (XDP wire gate -> double-entry ACID ledger -> `SipHash-2-4` + `sendmmsg` 3-node Paxos quorum -> Linux `io_uring` `O_DIRECT` NVMe -> Vulkan GPU compute -> ISO PDF 1.4 compliance certificate -> WebXR 3D spatial scene -> standalone Rust `atom-rust-edge` verification):
+```text
+======================================================================
+   ATOM PERIODIC ENGINE v6.0.0 — END-TO-END UNIFIED PIPELINE PASS
+======================================================================
+[1. XDP KERNEL GATE]  Passed: 32768 Atoms | Shear-Pin Dropped: 1024 Frames
+[2. ACID LEDGER]      Committed: 32768 Transfers | Rejected: 0 | Volume: \$8.19K
+[3. PAXOS QUORUM]     Primary: 32768 | Quorum Watermark: 32768 | Node1: 32768 | Node2: 32768
+[4. IO_URING NVME]    Drained: 16384 O_DIRECT Atoms -> e2e_n0/atoms_00000001.wal
+[5. GPU SILICON]      Intel(R) HD Graphics 630 (KBL GT2) (Vendor 0x8086) -> Matched 32768 Atoms (Sum=40532396655738880)
+[6. COMPLIANCE PDF]   ./e2e_audit.pdf (16384 SipHash-2-4 Authenticated Atoms)
+[7. WEBXR / GPU JSON] ./web/e2e_scene.json (256 3D Spatial Nodes)
+[8. RUST EDGE AUDIT]  Verified: 16384 contiguous 64-byte Atoms (Zero-CGO ABI Match)
+----------------------------------------------------------------------
+Total End-to-End Multi-Plane Execution Time: 296.40458ms
 ```
