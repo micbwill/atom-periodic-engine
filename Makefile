@@ -92,3 +92,9 @@ release-all: rustbin
 
 saas:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/saas
+
+sanitize:
+	CGO_ENABLED=1 CGO_CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" CGO_LDFLAGS="-fsanitize=address,undefined" go test -v ./pkg/ledger ./pkg/crypto ./pkg/gpu
+
+fuzz:
+	CGO_ENABLED=1 go test -fuzz=FuzzDoubleEntryLedgerInvariants -fuzztime=5s ./pkg/ledger

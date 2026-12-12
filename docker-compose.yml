@@ -1,0 +1,27 @@
+services:
+  atom-saas:
+    build: .
+    container_name: atom-cloud-saas
+    restart: unless-stopped
+    command: ["atom-saas"]
+    volumes:
+      - atom_nvme_data:/app/saas_cold
+    expose:
+      - "8090"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: atom-edge-tls
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - atom-saas
+
+volumes:
+  atom_nvme_data:
+  caddy_data:
