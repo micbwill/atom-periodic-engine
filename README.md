@@ -1,4 +1,4 @@
-# Atom Periodic Engine (`v8.0.0`)
+# Atom Periodic Engine (`v9.0.0`)
 
 **High-Throughput Write-Ahead Log (WAL), Linux `io_uring` Storage Engine & Double-Entry Financial Ledger in C11, Go, Rust, and TLA+.**
 

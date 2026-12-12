@@ -158,6 +158,9 @@ int atom_wal_open(AtomWal *wal, const char *hot_path, const char *cold_dir,
     flags |= MAP_POPULATE;
 #endif
     uint8_t *base = mmap(NULL, total_size, PROT_READ | PROT_WRITE, flags, hot_fd, 0);
+#ifdef MADV_HUGEPAGE
+    if (base != MAP_FAILED) madvise(base, total_size, MADV_HUGEPAGE);
+#endif
     if (base == MAP_FAILED) { close(hot_fd); return -errno; }
 
 #ifdef __linux__
@@ -654,7 +657,12 @@ int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms) {
         struct io_uring_sqe *sqe = &g_uring.sqes[sq_idx];
         memset(sqe, 0, sizeof(*sqe));
         sqe->opcode = IORING_OP_WRITE;
-        sqe->fd     = wal->cold_fd;
+        if (syscall(__NR_io_uring_register, g_uring.ring_fd, IORING_REGISTER_FILES, &wal->cold_fd, 1) == 0) {
+            sqe->flags |= IOSQE_FIXED_FILE;
+            sqe->fd     = 0;
+        } else {
+            sqe->fd     = wal->cold_fd;
+        }
         sqe->off    = file_offset + (offset_atoms * sizeof(Atom));
         sqe->addr   = (uint64_t)(uintptr_t)&wal->ring_atoms[slot];
         sqe->len    = (uint32_t)(chunk_atoms * sizeof(Atom));
@@ -698,6 +706,7 @@ int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms) {
         cq_head++;
     }
     atomic_store_explicit((_Atomic uint32_t *)g_uring.cq_head, cq_head, memory_order_release);
+    syscall(__NR_io_uring_register, g_uring.ring_fd, IORING_UNREGISTER_FILES, NULL, 0);
 
     wal->segment_atoms_written += total_drained;
     wal->chain_crc = latest_crc;
