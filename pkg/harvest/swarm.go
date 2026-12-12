@@ -3,6 +3,8 @@ package harvest
 import (
 	"fmt"
 	"net/url"
+	"regexp"
+	"sort"
 	"sync"
 	"time"
 
@@ -14,100 +16,143 @@ type BotMission struct {
 	BotName  string   `json:"bot_name"`
 	Clan     string   `json:"clan"`
 	SeedURLs []string `json:"seed_urls"`
-	MaxPages int      `json:"max_pages"`
 }
 
 type BotMissionResult struct {
-	BotName      string        `json:"bot_name"`
-	Clan         string        `json:"clan"`
-	PagesCrawled int           `json:"pages_crawled"`
-	AtomsSealed  int           `json:"atoms_sealed"`
+	BotName      string          `json:"bot_name"`
+	Clan         string          `json:"clan"`
+	PagesCrawled int             `json:"pages_crawled"`
+	AtomsSealed  int             `json:"atoms_sealed"`
 	Records      []CrawledRecord `json:"records"`
 }
 
 type SwarmHarvestReport struct {
-	TotalBots     int                `json:"total_bots"`
-	TotalPages    int                `json:"total_pages"`
-	TotalAtoms    int                `json:"total_atoms"`
-	ElapsedSec    float64            `json:"elapsed_sec"`
-	HeadSeq       uint64             `json:"head_seq"`
-	HeadCRC32C    string             `json:"head_crc32c"`
-	BotBreakdown  []BotMissionResult `json:"bot_breakdown"`
+	TotalBots       int                `json:"total_bots"`
+	TotalPages      int                `json:"total_pages"`
+	TotalAtoms      int                `json:"total_atoms"`
+	ElapsedSec      float64            `json:"elapsed_sec"`
+	HeadSeq         uint64             `json:"head_seq"`
+	HeadCRC32C      string             `json:"head_crc32c"`
+	DiscoveredRepos []string           `json:"discovered_repos"`
+	BotBreakdown    []BotMissionResult `json:"bot_breakdown"`
 }
 
-// DefaultStrategicMissions returns 6 high-value Clan Crawler Bot missions targeting
-// Systems Engineering, Quantum Annealing, DoD/Aerospace Resilience, Accessibility,
-// Post-Quantum Cryptography, and Critical Infrastructure Corridors.
+var ghRepoRegex = regexp.MustCompile(`https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+`)
+
 func DefaultStrategicMissions() []BotMission {
 	gh := "https://github.com"
 	swh := "https://softwareheritage.org"
 	oa := "https://openalex.org"
 	ax := "http://arxiv.org:"
+	cr := "https://crossref.org"
 
 	return []BotMission{
 		{
-			BotName: "OBSIDIAN-SYS-BOT",
+			BotName: "OBSIDIAN-KERNEL-01",
 			Clan:    "Obsidian Silicon Clan",
 			SeedURLs: []string{
-				gh + url.QueryEscape("io_uring lock-free storage engine"),
-				gh + url.QueryEscape("deterministic simulation testing database"),
-				swh + "tigerbeetle/?limit=5",
+				gh + url.QueryEscape("io_uring lock-free storage"),
+				gh + url.QueryEscape("zero-copy ring buffer c11"),
+				cr + url.QueryEscape("io_uring NVMe storage latency"),
 			},
-			MaxPages: 3,
 		},
 		{
-			BotName: "THUNDERBIRD-QPU-BOT",
+			BotName: "OBSIDIAN-SWH-02",
+			Clan:    "Obsidian Silicon Clan",
+			SeedURLs: []string{
+				"https://softwareheritage.org",
+				swh + "tigerbeetle/?limit=5",
+				swh + "disruptor/?limit=5",
+			},
+		},
+		{
+			BotName: "THUNDERBIRD-QPU-01",
+			Clan:    "Thunderbird Quantum Clan",
+			SeedURLs: []string{
+				ax + url.QueryEscape("path integral monte carlo quantum annealing"),
+				ax + url.QueryEscape("qubo ising parallel tempering"),
+				oa + url.QueryEscape("quantum annealing transverse field tunneling"),
+			},
+		},
+		{
+			BotName: "THUNDERBIRD-OPTIM-02",
 			Clan:    "Thunderbird Quantum Clan",
 			SeedURLs: []string{
 				gh + url.QueryEscape("quantum annealing qubo solver"),
-				ax + url.QueryEscape("path integral monte carlo quantum annealing"),
-				oa + url.QueryEscape("quantum annealing Ising model optimization"),
+				gh + url.QueryEscape("simulated bifurcation ising gpu"),
+				swh + "dwave/?limit=5",
 			},
-			MaxPages: 3,
 		},
 		{
-			BotName: "IRONWOOD-DEF-BOT",
+			BotName: "IRONWOOD-DOD-01",
 			Clan:    "Ironwood Resilience Clan",
 			SeedURLs: []string{
-				gh + url.QueryEscape("tla+ formal verification distributed consensus"),
-				oa + url.QueryEscape("real-time avionics deterministic fault tolerance"),
-				ax + url.QueryEscape("byzantine fault tolerant state machine replication"),
+				gh + url.QueryEscape("tla+ formal verification consensus"),
+				gh + url.QueryEscape("deterministic simulation testing fault"),
+				oa + url.QueryEscape("ARINC-653 real-time avionics deterministic"),
 			},
-			MaxPages: 3,
 		},
 		{
-			BotName: "CEDAR-ACCESS-BOT",
+			BotName: "IRONWOOD-SPACE-02",
+			Clan:    "Ironwood Resilience Clan",
+			SeedURLs: []string{
+				gh + url.QueryEscape("nasa cfs flight software fault tolerant"),
+				ax + url.QueryEscape("byzantine fault tolerant state machine replication"),
+				cr + url.QueryEscape("Reed-Solomon erasure coding zero-RTT"),
+			},
+		},
+		{
+			BotName: "CEDAR-W3C-01",
 			Clan:    "Cedar & Dignity Clan",
 			SeedURLs: []string{
 				gh + url.QueryEscape("screen reader accessibility aria pdf-ua"),
-				oa + url.QueryEscape("assistive technology screen reader latency ergonomics"),
+				oa + url.QueryEscape("assistive technology screen reader ergonomics"),
 			},
-			MaxPages: 2,
 		},
 		{
-			BotName: "SOVEREIGN-PQC-BOT",
+			BotName: "CEDAR-CANADA-02",
+			Clan:    "Cedar & Dignity Clan",
+			SeedURLs: []string{
+				oa + url.QueryEscape("Accessible Canada Act digital accessibility"),
+				cr + url.QueryEscape("ISO 14289 PDF/UA assistive document"),
+			},
+		},
+		{
+			BotName: "SOVEREIGN-NIST-01",
 			Clan:    "Sovereign Boundary & OCAP Clan",
 			SeedURLs: []string{
-				gh + url.QueryEscape("post-quantum cryptography lattice rust c"),
-				oa + url.QueryEscape("indigenous data sovereignty OCAP governance"),
+				gh + url.QueryEscape("post-quantum cryptography ml-kem lattice"),
+				ax + url.QueryEscape("post-quantum lattice cryptography hardware"),
 			},
-			MaxPages: 2,
 		},
 		{
-			BotName: "SALISH-CORRIDOR-BOT",
+			BotName: "SOVEREIGN-OCAP-02",
+			Clan:    "Sovereign Boundary & OCAP Clan",
+			SeedURLs: []string{
+				oa + url.QueryEscape("Indigenous data sovereignty OCAP governance"),
+				cr + url.QueryEscape("First Nations OCAP data stewardship"),
+			},
+		},
+		{
+			BotName: "SALISH-TRANSIT-01",
 			Clan:    "Salish Corridor & Commons Clan",
 			SeedURLs: []string{
 				gh + url.QueryEscape("ads-b ais telemetry decoder rust go"),
+				gh + url.QueryEscape("synchrophasor C37.118 smart grid"),
+				oa + url.QueryEscape("positive train control maritime AIS"),
+			},
+		},
+		{
+			BotName: "SALISH-NIX-02",
+			Clan:    "Salish Corridor & Commons Clan",
+			SeedURLs: []string{
 				gh + url.QueryEscape("nixos flake reproducible infrastructure"),
 				swh + "nixos/?limit=5",
 			},
-			MaxPages: 3,
 		},
 	}
 }
 
-// RunConcurrentBotSwarm executes all BotMissions in parallel across goroutines,
-// sealing every retrieved API/web artifact into a single unbroken SingleLineageChain.
 func RunConcurrentBotSwarm(eng *wal.AtomEngine, chain *lineage.SingleLineageChain, missions []BotMission) SwarmHarvestReport {
 	t0 := time.Now()
 	if len(missions) == 0 {
@@ -121,11 +166,12 @@ func RunConcurrentBotSwarm(eng *wal.AtomEngine, chain *lineage.SingleLineageChai
 		wg.Add(1)
 		go func(idx int, mission BotMission) {
 			defer wg.Done()
+			// Strictly fetch exact API endpoints (MaxPages == len(SeedURLs)) so bots never stall on HTML link recursion
 			rep, _ := CrawlAndSeal(eng, chain, CrawlConfig{
 				SeedURLs:     mission.SeedURLs,
-				MaxPages:     mission.MaxPages,
+				MaxPages:     len(mission.SeedURLs),
 				SameHostOnly: false,
-				BotAgent:     fmt.Sprintf("EpiSysDB-%s/61.0 (+https://github.com)", mission.BotName),
+				BotAgent:     fmt.Sprintf("EpiSysDB-%s/62.0 (+https://github.com)", mission.BotName),
 			})
 			results[idx] = BotMissionResult{
 				BotName:      mission.BotName,
@@ -138,20 +184,33 @@ func RunConcurrentBotSwarm(eng *wal.AtomEngine, chain *lineage.SingleLineageChai
 	}
 	wg.Wait()
 
+	repoSet := make(map[string]bool)
 	totalPages, totalAtoms := 0, 0
 	for _, r := range results {
 		totalPages += r.PagesCrawled
 		totalAtoms += r.AtomsSealed
+		for _, rec := range r.Records {
+			for _, match := range ghRepoRegex.FindAllString(rec.URL, -1) {
+				repoSet[match] = true
+			}
+		}
 	}
-	seq, crc := chain.Head()
 
+	var repos []string
+	for k := range repoSet {
+		repos = append(repos, k)
+	}
+	sort.Strings(repos)
+
+	seq, crc := chain.Head()
 	return SwarmHarvestReport{
-		TotalBots:    len(missions),
-		TotalPages:   totalPages,
-		TotalAtoms:   totalAtoms,
-		ElapsedSec:   time.Since(t0).Seconds(),
-		HeadSeq:      seq,
-		HeadCRC32C:   fmt.Sprintf("0x%08X", crc),
-		BotBreakdown: results,
+		TotalBots:       len(missions),
+		TotalPages:      totalPages,
+		TotalAtoms:      totalAtoms,
+		ElapsedSec:      time.Since(t0).Seconds(),
+		HeadSeq:         seq,
+		HeadCRC32C:      fmt.Sprintf("0x%08X", crc),
+		DiscoveredRepos: repos,
+		BotBreakdown:    results,
 	}
 }

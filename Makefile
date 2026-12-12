@@ -143,3 +143,6 @@ swh-harvest:
 
 swarm:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/swarm
+
+deep-swarm:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/swarm
