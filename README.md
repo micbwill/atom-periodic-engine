@@ -145,3 +145,22 @@ make timetravel  # O(log2 N) on-disk binary search & SipHash-2-4 verification
 make rust        # Build no_std Rust static library
 make wasm        # Compile WebAssembly edge module (wasm32-unknown-unknown)
 ```
+
+### 4. `SIGKILL` (`kill -9`) & Torn-Sector Crash Recovery (`make test`)
+Spawns an OS subprocess, terminates it abruptly via `SIGKILL` mid-stream, injects a simulated power-cut torn sector at Atom #1,500, and verifies deterministic truncation and cryptographic recovery of all 1,499 intact Atoms:
+```text
+=== RUN   TestSigkillAndTornSectorRecovery
+--- PASS: TestSigkillAndTornSectorRecovery (0.04s)
+=== RUN   TestSipHashAtomAuth
+--- PASS: TestSipHashAtomAuth (0.00s)
+=== RUN   TestDeterministicWorldReproducibility
+--- PASS: TestDeterministicWorldReproducibility (0.00s)
+```
+
+### 5. Enterprise PDF 1.4 Audit Certificates & WebXR VR/AR Spatial Lattice (`make enterprise`)
+Projects the exact same 64-byte `Atom` lattice into standalone regulator-ready PDF 1.4 cryptographic audit certificates and 3D WebXR spatial scenes (`web/xr_lattice.html`):
+```text
+=== ENTERPRISE COMPLIANCE PDF & VR/AR PROJECTION PASS ===
+[PDF AUDIT] Generated ./audit_certificate.pdf (256 SipHash-authenticated Atoms)
+[VR/AR XR]  Exported ./web/spatial_scene.json (256 3D spatial nodes + ARIA cues)
+```
