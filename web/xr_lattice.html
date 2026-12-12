@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Atom Periodic Engine — WebXR Spatial Lattice</title>
+  <style>
+    body { margin: 0; background: #090d16; color: #f8fafc; font-family: monospace; }
+    #hud { position: absolute; top: 16px; left: 16px; background: rgba(15,23,42,0.85); padding: 12px 16px; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div id="hud" role="region" aria-live="polite" aria-label="Spatial Atom Lattice Telemetry">
+    <strong>ATOM PERIODIC ENGINE // WEBXR SPATIAL VIEW</strong><br/>
+    <span id="status">Load spatial_scene.json to inspect 64-byte Atoms in 3D/VR</span>
+  </div>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import * as THREE from 'https://unpkg.com';
+    import { VRButton } from 'https://unpkg.com';
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.xr.enabled = true;
+    document.body.appendChild(VRButton.createButton(renderer));
+
+    const geo = new THREE.BoxGeometry(0.06, 0.06, 0.06);
+    fetch('./spatial_scene.json').then(r => r.json()).then(nodes => {
+      nodes.forEach(n => {
+        const mat = new THREE.MeshBasicMaterial({ color: n.color });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);
+        scene.add(mesh);
+      });
+      document.getElementById('status').textContent = `Rendered ${nodes.length} 64-byte Atoms in Spatial Lattice`;
+    }).catch(() => {});
+
+    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+  </script>
+</body>
+</html>

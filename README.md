@@ -122,3 +122,26 @@ Demonstrates asymmetric partition survival, automated leader failover, and O(1) 
 [PHASE 3: FAILOVER] Node 1 Promoted to View 2 Leader @ Seq=6400
 [PHASE 4: SELF-HEALED] Streamed 3200 missing Atoms from C11 mmap ring | Node2 Seq=6400 | Converged RSM Hash=0x7B337201589F3225
 ```
+
+### 3. Zero-Trust Byzantine Auth & \(O(\log_2 N)\) `mmap` Time-Travel (`make timetravel`)
+Authenticates every 64-byte Atom using register-only `SipHash-2-4` MACs and executes \(O(\log_2 N)\) binary search directly on memory-mapped NVMe segments:
+```text
+=== O(log N) MMAP TIME-TRAVEL & BYZANTINE AUTH PASS ===
+Disk Lattice Size: 131072 Atoms | Binary Search Steps: 17 (O(log2 N) theoretical max: 17)
+Jumped to Seq=98766 (TSC=1586862141748800) -> Authenticated & Replayed 32307 Atoms
+[BYZANTINE PASS] Tampered payload rejected via register-only SipHash-2-4 MAC
+```
+
+---
+
+## All Verification Targets
+
+```bash
+make run         # 11.42M Atoms/sec multi-core TLAB benchmark + DST segment audit
+make fedtest     # 2-node East-West UDP Atom replication test
+make chaostest   # Zero-RTT GF(2^8) XOR erasure recovery under packet loss
+make cockpit     # 3-node Flexible Paxos quorum, Byzantine drop, & self-healing RSM
+make timetravel  # O(log2 N) on-disk binary search & SipHash-2-4 verification
+make rust        # Build no_std Rust static library
+make wasm        # Compile WebAssembly edge module (wasm32-unknown-unknown)
+```

@@ -1,0 +1,2818 @@
+[
+  {
+    "seq_id": 1,
+    "species": 1,
+    "pos": [
+      1.493,
+      0.5,
+      -2.353
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 1 value 10"
+  },
+  {
+    "seq_id": 2,
+    "species": 2,
+    "pos": [
+      1.471,
+      0.5,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 2 value 20"
+  },
+  {
+    "seq_id": 3,
+    "species": 3,
+    "pos": [
+      1.435,
+      0.5,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 3 value 30"
+  },
+  {
+    "seq_id": 4,
+    "species": 1,
+    "pos": [
+      1.386,
+      0.5,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 4 value 40"
+  },
+  {
+    "seq_id": 5,
+    "species": 2,
+    "pos": [
+      1.323,
+      0.5,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 5 value 50"
+  },
+  {
+    "seq_id": 6,
+    "species": 3,
+    "pos": [
+      1.247,
+      0.5,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 6 value 60"
+  },
+  {
+    "seq_id": 7,
+    "species": 1,
+    "pos": [
+      1.16,
+      0.5,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 7 value 70"
+  },
+  {
+    "seq_id": 8,
+    "species": 2,
+    "pos": [
+      1.061,
+      0.5,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 8 value 80"
+  },
+  {
+    "seq_id": 9,
+    "species": 3,
+    "pos": [
+      0.952,
+      0.5,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 9 value 90"
+  },
+  {
+    "seq_id": 10,
+    "species": 1,
+    "pos": [
+      0.833,
+      0.5,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 10 value 100"
+  },
+  {
+    "seq_id": 11,
+    "species": 2,
+    "pos": [
+      0.707,
+      0.5,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 11 value 110"
+  },
+  {
+    "seq_id": 12,
+    "species": 3,
+    "pos": [
+      0.574,
+      0.5,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 12 value 120"
+  },
+  {
+    "seq_id": 13,
+    "species": 1,
+    "pos": [
+      0.435,
+      0.5,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 13 value 130"
+  },
+  {
+    "seq_id": 14,
+    "species": 2,
+    "pos": [
+      0.293,
+      0.5,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 14 value 140"
+  },
+  {
+    "seq_id": 15,
+    "species": 3,
+    "pos": [
+      0.147,
+      0.5,
+      -1.007
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 15 value 150"
+  },
+  {
+    "seq_id": 16,
+    "species": 1,
+    "pos": [
+      0,
+      0.5,
+      -1
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 16 value 160"
+  },
+  {
+    "seq_id": 17,
+    "species": 2,
+    "pos": [
+      -0.147,
+      0.5,
+      -1.007
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 17 value 170"
+  },
+  {
+    "seq_id": 18,
+    "species": 3,
+    "pos": [
+      -0.293,
+      0.5,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 18 value 180"
+  },
+  {
+    "seq_id": 19,
+    "species": 1,
+    "pos": [
+      -0.435,
+      0.5,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 19 value 190"
+  },
+  {
+    "seq_id": 20,
+    "species": 2,
+    "pos": [
+      -0.574,
+      0.5,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 20 value 200"
+  },
+  {
+    "seq_id": 21,
+    "species": 3,
+    "pos": [
+      -0.707,
+      0.5,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 21 value 210"
+  },
+  {
+    "seq_id": 22,
+    "species": 1,
+    "pos": [
+      -0.833,
+      0.5,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 22 value 220"
+  },
+  {
+    "seq_id": 23,
+    "species": 2,
+    "pos": [
+      -0.952,
+      0.5,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 23 value 230"
+  },
+  {
+    "seq_id": 24,
+    "species": 3,
+    "pos": [
+      -1.061,
+      0.5,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 24 value 240"
+  },
+  {
+    "seq_id": 25,
+    "species": 1,
+    "pos": [
+      -1.16,
+      0.5,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 25 value 250"
+  },
+  {
+    "seq_id": 26,
+    "species": 2,
+    "pos": [
+      -1.247,
+      0.5,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 26 value 260"
+  },
+  {
+    "seq_id": 27,
+    "species": 3,
+    "pos": [
+      -1.323,
+      0.5,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 27 value 270"
+  },
+  {
+    "seq_id": 28,
+    "species": 1,
+    "pos": [
+      -1.386,
+      0.5,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 28 value 280"
+  },
+  {
+    "seq_id": 29,
+    "species": 2,
+    "pos": [
+      -1.435,
+      0.5,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 29 value 290"
+  },
+  {
+    "seq_id": 30,
+    "species": 3,
+    "pos": [
+      -1.471,
+      0.5,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 30 value 300"
+  },
+  {
+    "seq_id": 31,
+    "species": 1,
+    "pos": [
+      -1.493,
+      0.5,
+      -2.353
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 31 value 310"
+  },
+  {
+    "seq_id": 32,
+    "species": 2,
+    "pos": [
+      -1.5,
+      0.5,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 32 value 320"
+  },
+  {
+    "seq_id": 33,
+    "species": 3,
+    "pos": [
+      -1.493,
+      0.5,
+      -2.647
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 33 value 330"
+  },
+  {
+    "seq_id": 34,
+    "species": 1,
+    "pos": [
+      -1.471,
+      0.5,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 34 value 340"
+  },
+  {
+    "seq_id": 35,
+    "species": 2,
+    "pos": [
+      -1.435,
+      0.5,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 35 value 350"
+  },
+  {
+    "seq_id": 36,
+    "species": 3,
+    "pos": [
+      -1.386,
+      0.5,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 36 value 360"
+  },
+  {
+    "seq_id": 37,
+    "species": 1,
+    "pos": [
+      -1.323,
+      0.5,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 37 value 370"
+  },
+  {
+    "seq_id": 38,
+    "species": 2,
+    "pos": [
+      -1.247,
+      0.5,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 38 value 380"
+  },
+  {
+    "seq_id": 39,
+    "species": 3,
+    "pos": [
+      -1.16,
+      0.5,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 39 value 390"
+  },
+  {
+    "seq_id": 40,
+    "species": 1,
+    "pos": [
+      -1.061,
+      0.5,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 40 value 400"
+  },
+  {
+    "seq_id": 41,
+    "species": 2,
+    "pos": [
+      -0.952,
+      0.5,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 41 value 410"
+  },
+  {
+    "seq_id": 42,
+    "species": 3,
+    "pos": [
+      -0.833,
+      0.5,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 42 value 420"
+  },
+  {
+    "seq_id": 43,
+    "species": 1,
+    "pos": [
+      -0.707,
+      0.5,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 43 value 430"
+  },
+  {
+    "seq_id": 44,
+    "species": 2,
+    "pos": [
+      -0.574,
+      0.5,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 44 value 440"
+  },
+  {
+    "seq_id": 45,
+    "species": 3,
+    "pos": [
+      -0.435,
+      0.5,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 45 value 450"
+  },
+  {
+    "seq_id": 46,
+    "species": 1,
+    "pos": [
+      -0.293,
+      0.5,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 46 value 460"
+  },
+  {
+    "seq_id": 47,
+    "species": 2,
+    "pos": [
+      -0.147,
+      0.5,
+      -3.993
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 47 value 470"
+  },
+  {
+    "seq_id": 48,
+    "species": 3,
+    "pos": [
+      -0,
+      0.5,
+      -4
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 48 value 480"
+  },
+  {
+    "seq_id": 49,
+    "species": 1,
+    "pos": [
+      0.147,
+      0.5,
+      -3.993
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 49 value 490"
+  },
+  {
+    "seq_id": 50,
+    "species": 2,
+    "pos": [
+      0.293,
+      0.5,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 50 value 500"
+  },
+  {
+    "seq_id": 51,
+    "species": 3,
+    "pos": [
+      0.435,
+      0.5,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 51 value 510"
+  },
+  {
+    "seq_id": 52,
+    "species": 1,
+    "pos": [
+      0.574,
+      0.5,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 52 value 520"
+  },
+  {
+    "seq_id": 53,
+    "species": 2,
+    "pos": [
+      0.707,
+      0.5,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 53 value 530"
+  },
+  {
+    "seq_id": 54,
+    "species": 3,
+    "pos": [
+      0.833,
+      0.5,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 54 value 540"
+  },
+  {
+    "seq_id": 55,
+    "species": 1,
+    "pos": [
+      0.952,
+      0.5,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 55 value 550"
+  },
+  {
+    "seq_id": 56,
+    "species": 2,
+    "pos": [
+      1.061,
+      0.5,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 56 value 560"
+  },
+  {
+    "seq_id": 57,
+    "species": 3,
+    "pos": [
+      1.16,
+      0.5,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 57 value 570"
+  },
+  {
+    "seq_id": 58,
+    "species": 1,
+    "pos": [
+      1.247,
+      0.5,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 58 value 580"
+  },
+  {
+    "seq_id": 59,
+    "species": 2,
+    "pos": [
+      1.323,
+      0.5,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 59 value 590"
+  },
+  {
+    "seq_id": 60,
+    "species": 3,
+    "pos": [
+      1.386,
+      0.5,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 60 value 600"
+  },
+  {
+    "seq_id": 61,
+    "species": 1,
+    "pos": [
+      1.435,
+      0.5,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 61 value 610"
+  },
+  {
+    "seq_id": 62,
+    "species": 2,
+    "pos": [
+      1.471,
+      0.5,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 62 value 620"
+  },
+  {
+    "seq_id": 63,
+    "species": 3,
+    "pos": [
+      1.493,
+      0.5,
+      -2.647
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 63 value 630"
+  },
+  {
+    "seq_id": 64,
+    "species": 1,
+    "pos": [
+      1.5,
+      0.58,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 64 value 640"
+  },
+  {
+    "seq_id": 65,
+    "species": 2,
+    "pos": [
+      1.493,
+      0.58,
+      -2.353
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 65 value 650"
+  },
+  {
+    "seq_id": 66,
+    "species": 3,
+    "pos": [
+      1.471,
+      0.58,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 66 value 660"
+  },
+  {
+    "seq_id": 67,
+    "species": 1,
+    "pos": [
+      1.435,
+      0.58,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 67 value 670"
+  },
+  {
+    "seq_id": 68,
+    "species": 2,
+    "pos": [
+      1.386,
+      0.58,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 68 value 680"
+  },
+  {
+    "seq_id": 69,
+    "species": 3,
+    "pos": [
+      1.323,
+      0.58,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 69 value 690"
+  },
+  {
+    "seq_id": 70,
+    "species": 1,
+    "pos": [
+      1.247,
+      0.58,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 70 value 700"
+  },
+  {
+    "seq_id": 71,
+    "species": 2,
+    "pos": [
+      1.16,
+      0.58,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 71 value 710"
+  },
+  {
+    "seq_id": 72,
+    "species": 3,
+    "pos": [
+      1.061,
+      0.58,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 72 value 720"
+  },
+  {
+    "seq_id": 73,
+    "species": 1,
+    "pos": [
+      0.952,
+      0.58,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 73 value 730"
+  },
+  {
+    "seq_id": 74,
+    "species": 2,
+    "pos": [
+      0.833,
+      0.58,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 74 value 740"
+  },
+  {
+    "seq_id": 75,
+    "species": 3,
+    "pos": [
+      0.707,
+      0.58,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 75 value 750"
+  },
+  {
+    "seq_id": 76,
+    "species": 1,
+    "pos": [
+      0.574,
+      0.58,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 76 value 760"
+  },
+  {
+    "seq_id": 77,
+    "species": 2,
+    "pos": [
+      0.435,
+      0.58,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 77 value 770"
+  },
+  {
+    "seq_id": 78,
+    "species": 3,
+    "pos": [
+      0.293,
+      0.58,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 78 value 780"
+  },
+  {
+    "seq_id": 79,
+    "species": 1,
+    "pos": [
+      0.147,
+      0.58,
+      -1.007
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 79 value 790"
+  },
+  {
+    "seq_id": 80,
+    "species": 2,
+    "pos": [
+      0,
+      0.58,
+      -1
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 80 value 800"
+  },
+  {
+    "seq_id": 81,
+    "species": 3,
+    "pos": [
+      -0.147,
+      0.58,
+      -1.007
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 81 value 810"
+  },
+  {
+    "seq_id": 82,
+    "species": 1,
+    "pos": [
+      -0.293,
+      0.58,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 82 value 820"
+  },
+  {
+    "seq_id": 83,
+    "species": 2,
+    "pos": [
+      -0.435,
+      0.58,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 83 value 830"
+  },
+  {
+    "seq_id": 84,
+    "species": 3,
+    "pos": [
+      -0.574,
+      0.58,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 84 value 840"
+  },
+  {
+    "seq_id": 85,
+    "species": 1,
+    "pos": [
+      -0.707,
+      0.58,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 85 value 850"
+  },
+  {
+    "seq_id": 86,
+    "species": 2,
+    "pos": [
+      -0.833,
+      0.58,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 86 value 860"
+  },
+  {
+    "seq_id": 87,
+    "species": 3,
+    "pos": [
+      -0.952,
+      0.58,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 87 value 870"
+  },
+  {
+    "seq_id": 88,
+    "species": 1,
+    "pos": [
+      -1.061,
+      0.58,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 88 value 880"
+  },
+  {
+    "seq_id": 89,
+    "species": 2,
+    "pos": [
+      -1.16,
+      0.58,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 89 value 890"
+  },
+  {
+    "seq_id": 90,
+    "species": 3,
+    "pos": [
+      -1.247,
+      0.58,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 90 value 900"
+  },
+  {
+    "seq_id": 91,
+    "species": 1,
+    "pos": [
+      -1.323,
+      0.58,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 91 value 910"
+  },
+  {
+    "seq_id": 92,
+    "species": 2,
+    "pos": [
+      -1.386,
+      0.58,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 92 value 920"
+  },
+  {
+    "seq_id": 93,
+    "species": 3,
+    "pos": [
+      -1.435,
+      0.58,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 93 value 930"
+  },
+  {
+    "seq_id": 94,
+    "species": 1,
+    "pos": [
+      -1.471,
+      0.58,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 94 value 940"
+  },
+  {
+    "seq_id": 95,
+    "species": 2,
+    "pos": [
+      -1.493,
+      0.58,
+      -2.353
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 95 value 950"
+  },
+  {
+    "seq_id": 96,
+    "species": 3,
+    "pos": [
+      -1.5,
+      0.58,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 96 value 960"
+  },
+  {
+    "seq_id": 97,
+    "species": 1,
+    "pos": [
+      -1.493,
+      0.58,
+      -2.647
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 97 value 970"
+  },
+  {
+    "seq_id": 98,
+    "species": 2,
+    "pos": [
+      -1.471,
+      0.58,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 98 value 980"
+  },
+  {
+    "seq_id": 99,
+    "species": 3,
+    "pos": [
+      -1.435,
+      0.58,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 99 value 990"
+  },
+  {
+    "seq_id": 100,
+    "species": 1,
+    "pos": [
+      -1.386,
+      0.58,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 100 value 1000"
+  },
+  {
+    "seq_id": 101,
+    "species": 2,
+    "pos": [
+      -1.323,
+      0.58,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 101 value 1010"
+  },
+  {
+    "seq_id": 102,
+    "species": 3,
+    "pos": [
+      -1.247,
+      0.58,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 102 value 1020"
+  },
+  {
+    "seq_id": 103,
+    "species": 1,
+    "pos": [
+      -1.16,
+      0.58,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 103 value 1030"
+  },
+  {
+    "seq_id": 104,
+    "species": 2,
+    "pos": [
+      -1.061,
+      0.58,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 104 value 1040"
+  },
+  {
+    "seq_id": 105,
+    "species": 3,
+    "pos": [
+      -0.952,
+      0.58,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 105 value 1050"
+  },
+  {
+    "seq_id": 106,
+    "species": 1,
+    "pos": [
+      -0.833,
+      0.58,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 106 value 1060"
+  },
+  {
+    "seq_id": 107,
+    "species": 2,
+    "pos": [
+      -0.707,
+      0.58,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 107 value 1070"
+  },
+  {
+    "seq_id": 108,
+    "species": 3,
+    "pos": [
+      -0.574,
+      0.58,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 108 value 1080"
+  },
+  {
+    "seq_id": 109,
+    "species": 1,
+    "pos": [
+      -0.435,
+      0.58,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 109 value 1090"
+  },
+  {
+    "seq_id": 110,
+    "species": 2,
+    "pos": [
+      -0.293,
+      0.58,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 110 value 1100"
+  },
+  {
+    "seq_id": 111,
+    "species": 3,
+    "pos": [
+      -0.147,
+      0.58,
+      -3.993
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 111 value 1110"
+  },
+  {
+    "seq_id": 112,
+    "species": 1,
+    "pos": [
+      -0,
+      0.58,
+      -4
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 112 value 1120"
+  },
+  {
+    "seq_id": 113,
+    "species": 2,
+    "pos": [
+      0.147,
+      0.58,
+      -3.993
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 113 value 1130"
+  },
+  {
+    "seq_id": 114,
+    "species": 3,
+    "pos": [
+      0.293,
+      0.58,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 114 value 1140"
+  },
+  {
+    "seq_id": 115,
+    "species": 1,
+    "pos": [
+      0.435,
+      0.58,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 115 value 1150"
+  },
+  {
+    "seq_id": 116,
+    "species": 2,
+    "pos": [
+      0.574,
+      0.58,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 116 value 1160"
+  },
+  {
+    "seq_id": 117,
+    "species": 3,
+    "pos": [
+      0.707,
+      0.58,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 117 value 1170"
+  },
+  {
+    "seq_id": 118,
+    "species": 1,
+    "pos": [
+      0.833,
+      0.58,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 118 value 1180"
+  },
+  {
+    "seq_id": 119,
+    "species": 2,
+    "pos": [
+      0.952,
+      0.58,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 119 value 1190"
+  },
+  {
+    "seq_id": 120,
+    "species": 3,
+    "pos": [
+      1.061,
+      0.58,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 120 value 1200"
+  },
+  {
+    "seq_id": 121,
+    "species": 1,
+    "pos": [
+      1.16,
+      0.58,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 121 value 1210"
+  },
+  {
+    "seq_id": 122,
+    "species": 2,
+    "pos": [
+      1.247,
+      0.58,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 122 value 1220"
+  },
+  {
+    "seq_id": 123,
+    "species": 3,
+    "pos": [
+      1.323,
+      0.58,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 123 value 1230"
+  },
+  {
+    "seq_id": 124,
+    "species": 1,
+    "pos": [
+      1.386,
+      0.58,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 124 value 1240"
+  },
+  {
+    "seq_id": 125,
+    "species": 2,
+    "pos": [
+      1.435,
+      0.58,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 125 value 1250"
+  },
+  {
+    "seq_id": 126,
+    "species": 3,
+    "pos": [
+      1.471,
+      0.58,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 126 value 1260"
+  },
+  {
+    "seq_id": 127,
+    "species": 1,
+    "pos": [
+      1.493,
+      0.58,
+      -2.647
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 127 value 1270"
+  },
+  {
+    "seq_id": 128,
+    "species": 2,
+    "pos": [
+      1.5,
+      0.66,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 128 value 1280"
+  },
+  {
+    "seq_id": 129,
+    "species": 3,
+    "pos": [
+      1.493,
+      0.66,
+      -2.353
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 129 value 1290"
+  },
+  {
+    "seq_id": 130,
+    "species": 1,
+    "pos": [
+      1.471,
+      0.66,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 130 value 1300"
+  },
+  {
+    "seq_id": 131,
+    "species": 2,
+    "pos": [
+      1.435,
+      0.66,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 131 value 1310"
+  },
+  {
+    "seq_id": 132,
+    "species": 3,
+    "pos": [
+      1.386,
+      0.66,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 132 value 1320"
+  },
+  {
+    "seq_id": 133,
+    "species": 1,
+    "pos": [
+      1.323,
+      0.66,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 133 value 1330"
+  },
+  {
+    "seq_id": 134,
+    "species": 2,
+    "pos": [
+      1.247,
+      0.66,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 134 value 1340"
+  },
+  {
+    "seq_id": 135,
+    "species": 3,
+    "pos": [
+      1.16,
+      0.66,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 135 value 1350"
+  },
+  {
+    "seq_id": 136,
+    "species": 1,
+    "pos": [
+      1.061,
+      0.66,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 136 value 1360"
+  },
+  {
+    "seq_id": 137,
+    "species": 2,
+    "pos": [
+      0.952,
+      0.66,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 137 value 1370"
+  },
+  {
+    "seq_id": 138,
+    "species": 3,
+    "pos": [
+      0.833,
+      0.66,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 138 value 1380"
+  },
+  {
+    "seq_id": 139,
+    "species": 1,
+    "pos": [
+      0.707,
+      0.66,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 139 value 1390"
+  },
+  {
+    "seq_id": 140,
+    "species": 2,
+    "pos": [
+      0.574,
+      0.66,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 140 value 1400"
+  },
+  {
+    "seq_id": 141,
+    "species": 3,
+    "pos": [
+      0.435,
+      0.66,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 141 value 1410"
+  },
+  {
+    "seq_id": 142,
+    "species": 1,
+    "pos": [
+      0.293,
+      0.66,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 142 value 1420"
+  },
+  {
+    "seq_id": 143,
+    "species": 2,
+    "pos": [
+      0.147,
+      0.66,
+      -1.007
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 143 value 1430"
+  },
+  {
+    "seq_id": 144,
+    "species": 3,
+    "pos": [
+      0,
+      0.66,
+      -1
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 144 value 1440"
+  },
+  {
+    "seq_id": 145,
+    "species": 1,
+    "pos": [
+      -0.147,
+      0.66,
+      -1.007
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 145 value 1450"
+  },
+  {
+    "seq_id": 146,
+    "species": 2,
+    "pos": [
+      -0.293,
+      0.66,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 146 value 1460"
+  },
+  {
+    "seq_id": 147,
+    "species": 3,
+    "pos": [
+      -0.435,
+      0.66,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 147 value 1470"
+  },
+  {
+    "seq_id": 148,
+    "species": 1,
+    "pos": [
+      -0.574,
+      0.66,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 148 value 1480"
+  },
+  {
+    "seq_id": 149,
+    "species": 2,
+    "pos": [
+      -0.707,
+      0.66,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 149 value 1490"
+  },
+  {
+    "seq_id": 150,
+    "species": 3,
+    "pos": [
+      -0.833,
+      0.66,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 150 value 1500"
+  },
+  {
+    "seq_id": 151,
+    "species": 1,
+    "pos": [
+      -0.952,
+      0.66,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 151 value 1510"
+  },
+  {
+    "seq_id": 152,
+    "species": 2,
+    "pos": [
+      -1.061,
+      0.66,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 152 value 1520"
+  },
+  {
+    "seq_id": 153,
+    "species": 3,
+    "pos": [
+      -1.16,
+      0.66,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 153 value 1530"
+  },
+  {
+    "seq_id": 154,
+    "species": 1,
+    "pos": [
+      -1.247,
+      0.66,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 154 value 1540"
+  },
+  {
+    "seq_id": 155,
+    "species": 2,
+    "pos": [
+      -1.323,
+      0.66,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 155 value 1550"
+  },
+  {
+    "seq_id": 156,
+    "species": 3,
+    "pos": [
+      -1.386,
+      0.66,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 156 value 1560"
+  },
+  {
+    "seq_id": 157,
+    "species": 1,
+    "pos": [
+      -1.435,
+      0.66,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 157 value 1570"
+  },
+  {
+    "seq_id": 158,
+    "species": 2,
+    "pos": [
+      -1.471,
+      0.66,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 158 value 1580"
+  },
+  {
+    "seq_id": 159,
+    "species": 3,
+    "pos": [
+      -1.493,
+      0.66,
+      -2.353
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 159 value 1590"
+  },
+  {
+    "seq_id": 160,
+    "species": 1,
+    "pos": [
+      -1.5,
+      0.66,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 160 value 1600"
+  },
+  {
+    "seq_id": 161,
+    "species": 2,
+    "pos": [
+      -1.493,
+      0.66,
+      -2.647
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 161 value 1610"
+  },
+  {
+    "seq_id": 162,
+    "species": 3,
+    "pos": [
+      -1.471,
+      0.66,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 162 value 1620"
+  },
+  {
+    "seq_id": 163,
+    "species": 1,
+    "pos": [
+      -1.435,
+      0.66,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 163 value 1630"
+  },
+  {
+    "seq_id": 164,
+    "species": 2,
+    "pos": [
+      -1.386,
+      0.66,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 164 value 1640"
+  },
+  {
+    "seq_id": 165,
+    "species": 3,
+    "pos": [
+      -1.323,
+      0.66,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 165 value 1650"
+  },
+  {
+    "seq_id": 166,
+    "species": 1,
+    "pos": [
+      -1.247,
+      0.66,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 166 value 1660"
+  },
+  {
+    "seq_id": 167,
+    "species": 2,
+    "pos": [
+      -1.16,
+      0.66,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 167 value 1670"
+  },
+  {
+    "seq_id": 168,
+    "species": 3,
+    "pos": [
+      -1.061,
+      0.66,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 168 value 1680"
+  },
+  {
+    "seq_id": 169,
+    "species": 1,
+    "pos": [
+      -0.952,
+      0.66,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 169 value 1690"
+  },
+  {
+    "seq_id": 170,
+    "species": 2,
+    "pos": [
+      -0.833,
+      0.66,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 170 value 1700"
+  },
+  {
+    "seq_id": 171,
+    "species": 3,
+    "pos": [
+      -0.707,
+      0.66,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 171 value 1710"
+  },
+  {
+    "seq_id": 172,
+    "species": 1,
+    "pos": [
+      -0.574,
+      0.66,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 172 value 1720"
+  },
+  {
+    "seq_id": 173,
+    "species": 2,
+    "pos": [
+      -0.435,
+      0.66,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 173 value 1730"
+  },
+  {
+    "seq_id": 174,
+    "species": 3,
+    "pos": [
+      -0.293,
+      0.66,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 174 value 1740"
+  },
+  {
+    "seq_id": 175,
+    "species": 1,
+    "pos": [
+      -0.147,
+      0.66,
+      -3.993
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 175 value 1750"
+  },
+  {
+    "seq_id": 176,
+    "species": 2,
+    "pos": [
+      -0,
+      0.66,
+      -4
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 176 value 1760"
+  },
+  {
+    "seq_id": 177,
+    "species": 3,
+    "pos": [
+      0.147,
+      0.66,
+      -3.993
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 177 value 1770"
+  },
+  {
+    "seq_id": 178,
+    "species": 1,
+    "pos": [
+      0.293,
+      0.66,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 178 value 1780"
+  },
+  {
+    "seq_id": 179,
+    "species": 2,
+    "pos": [
+      0.435,
+      0.66,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 179 value 1790"
+  },
+  {
+    "seq_id": 180,
+    "species": 3,
+    "pos": [
+      0.574,
+      0.66,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 180 value 1800"
+  },
+  {
+    "seq_id": 181,
+    "species": 1,
+    "pos": [
+      0.707,
+      0.66,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 181 value 1810"
+  },
+  {
+    "seq_id": 182,
+    "species": 2,
+    "pos": [
+      0.833,
+      0.66,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 182 value 1820"
+  },
+  {
+    "seq_id": 183,
+    "species": 3,
+    "pos": [
+      0.952,
+      0.66,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 183 value 1830"
+  },
+  {
+    "seq_id": 184,
+    "species": 1,
+    "pos": [
+      1.061,
+      0.66,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 184 value 1840"
+  },
+  {
+    "seq_id": 185,
+    "species": 2,
+    "pos": [
+      1.16,
+      0.66,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 185 value 1850"
+  },
+  {
+    "seq_id": 186,
+    "species": 3,
+    "pos": [
+      1.247,
+      0.66,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 186 value 1860"
+  },
+  {
+    "seq_id": 187,
+    "species": 1,
+    "pos": [
+      1.323,
+      0.66,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 187 value 1870"
+  },
+  {
+    "seq_id": 188,
+    "species": 2,
+    "pos": [
+      1.386,
+      0.66,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 188 value 1880"
+  },
+  {
+    "seq_id": 189,
+    "species": 3,
+    "pos": [
+      1.435,
+      0.66,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 189 value 1890"
+  },
+  {
+    "seq_id": 190,
+    "species": 1,
+    "pos": [
+      1.471,
+      0.66,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 190 value 1900"
+  },
+  {
+    "seq_id": 191,
+    "species": 2,
+    "pos": [
+      1.493,
+      0.66,
+      -2.647
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 191 value 1910"
+  },
+  {
+    "seq_id": 192,
+    "species": 3,
+    "pos": [
+      1.5,
+      0.74,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 192 value 1920"
+  },
+  {
+    "seq_id": 193,
+    "species": 1,
+    "pos": [
+      1.493,
+      0.74,
+      -2.353
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 193 value 1930"
+  },
+  {
+    "seq_id": 194,
+    "species": 2,
+    "pos": [
+      1.471,
+      0.74,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 194 value 1940"
+  },
+  {
+    "seq_id": 195,
+    "species": 3,
+    "pos": [
+      1.435,
+      0.74,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 195 value 1950"
+  },
+  {
+    "seq_id": 196,
+    "species": 1,
+    "pos": [
+      1.386,
+      0.74,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 196 value 1960"
+  },
+  {
+    "seq_id": 197,
+    "species": 2,
+    "pos": [
+      1.323,
+      0.74,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 197 value 1970"
+  },
+  {
+    "seq_id": 198,
+    "species": 3,
+    "pos": [
+      1.247,
+      0.74,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 198 value 1980"
+  },
+  {
+    "seq_id": 199,
+    "species": 1,
+    "pos": [
+      1.16,
+      0.74,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 199 value 1990"
+  },
+  {
+    "seq_id": 200,
+    "species": 2,
+    "pos": [
+      1.061,
+      0.74,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 200 value 2000"
+  },
+  {
+    "seq_id": 201,
+    "species": 3,
+    "pos": [
+      0.952,
+      0.74,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 201 value 2010"
+  },
+  {
+    "seq_id": 202,
+    "species": 1,
+    "pos": [
+      0.833,
+      0.74,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 202 value 2020"
+  },
+  {
+    "seq_id": 203,
+    "species": 2,
+    "pos": [
+      0.707,
+      0.74,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 203 value 2030"
+  },
+  {
+    "seq_id": 204,
+    "species": 3,
+    "pos": [
+      0.574,
+      0.74,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 204 value 2040"
+  },
+  {
+    "seq_id": 205,
+    "species": 1,
+    "pos": [
+      0.435,
+      0.74,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 205 value 2050"
+  },
+  {
+    "seq_id": 206,
+    "species": 2,
+    "pos": [
+      0.293,
+      0.74,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 206 value 2060"
+  },
+  {
+    "seq_id": 207,
+    "species": 3,
+    "pos": [
+      0.147,
+      0.74,
+      -1.007
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 207 value 2070"
+  },
+  {
+    "seq_id": 208,
+    "species": 1,
+    "pos": [
+      0,
+      0.74,
+      -1
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 208 value 2080"
+  },
+  {
+    "seq_id": 209,
+    "species": 2,
+    "pos": [
+      -0.147,
+      0.74,
+      -1.007
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 209 value 2090"
+  },
+  {
+    "seq_id": 210,
+    "species": 3,
+    "pos": [
+      -0.293,
+      0.74,
+      -1.029
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 210 value 2100"
+  },
+  {
+    "seq_id": 211,
+    "species": 1,
+    "pos": [
+      -0.435,
+      0.74,
+      -1.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 211 value 2110"
+  },
+  {
+    "seq_id": 212,
+    "species": 2,
+    "pos": [
+      -0.574,
+      0.74,
+      -1.114
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 212 value 2120"
+  },
+  {
+    "seq_id": 213,
+    "species": 3,
+    "pos": [
+      -0.707,
+      0.74,
+      -1.177
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 213 value 2130"
+  },
+  {
+    "seq_id": 214,
+    "species": 1,
+    "pos": [
+      -0.833,
+      0.74,
+      -1.253
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 214 value 2140"
+  },
+  {
+    "seq_id": 215,
+    "species": 2,
+    "pos": [
+      -0.952,
+      0.74,
+      -1.34
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 215 value 2150"
+  },
+  {
+    "seq_id": 216,
+    "species": 3,
+    "pos": [
+      -1.061,
+      0.74,
+      -1.439
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 216 value 2160"
+  },
+  {
+    "seq_id": 217,
+    "species": 1,
+    "pos": [
+      -1.16,
+      0.74,
+      -1.548
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 217 value 2170"
+  },
+  {
+    "seq_id": 218,
+    "species": 2,
+    "pos": [
+      -1.247,
+      0.74,
+      -1.667
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 218 value 2180"
+  },
+  {
+    "seq_id": 219,
+    "species": 3,
+    "pos": [
+      -1.323,
+      0.74,
+      -1.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 219 value 2190"
+  },
+  {
+    "seq_id": 220,
+    "species": 1,
+    "pos": [
+      -1.386,
+      0.74,
+      -1.926
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 220 value 2200"
+  },
+  {
+    "seq_id": 221,
+    "species": 2,
+    "pos": [
+      -1.435,
+      0.74,
+      -2.065
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 221 value 2210"
+  },
+  {
+    "seq_id": 222,
+    "species": 3,
+    "pos": [
+      -1.471,
+      0.74,
+      -2.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 222 value 2220"
+  },
+  {
+    "seq_id": 223,
+    "species": 1,
+    "pos": [
+      -1.493,
+      0.74,
+      -2.353
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 223 value 2230"
+  },
+  {
+    "seq_id": 224,
+    "species": 2,
+    "pos": [
+      -1.5,
+      0.74,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 224 value 2240"
+  },
+  {
+    "seq_id": 225,
+    "species": 3,
+    "pos": [
+      -1.493,
+      0.74,
+      -2.647
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 225 value 2250"
+  },
+  {
+    "seq_id": 226,
+    "species": 1,
+    "pos": [
+      -1.471,
+      0.74,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 226 value 2260"
+  },
+  {
+    "seq_id": 227,
+    "species": 2,
+    "pos": [
+      -1.435,
+      0.74,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 227 value 2270"
+  },
+  {
+    "seq_id": 228,
+    "species": 3,
+    "pos": [
+      -1.386,
+      0.74,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 228 value 2280"
+  },
+  {
+    "seq_id": 229,
+    "species": 1,
+    "pos": [
+      -1.323,
+      0.74,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 229 value 2290"
+  },
+  {
+    "seq_id": 230,
+    "species": 2,
+    "pos": [
+      -1.247,
+      0.74,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 230 value 2300"
+  },
+  {
+    "seq_id": 231,
+    "species": 3,
+    "pos": [
+      -1.16,
+      0.74,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 231 value 2310"
+  },
+  {
+    "seq_id": 232,
+    "species": 1,
+    "pos": [
+      -1.061,
+      0.74,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 232 value 2320"
+  },
+  {
+    "seq_id": 233,
+    "species": 2,
+    "pos": [
+      -0.952,
+      0.74,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 233 value 2330"
+  },
+  {
+    "seq_id": 234,
+    "species": 3,
+    "pos": [
+      -0.833,
+      0.74,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 234 value 2340"
+  },
+  {
+    "seq_id": 235,
+    "species": 1,
+    "pos": [
+      -0.707,
+      0.74,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 235 value 2350"
+  },
+  {
+    "seq_id": 236,
+    "species": 2,
+    "pos": [
+      -0.574,
+      0.74,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 236 value 2360"
+  },
+  {
+    "seq_id": 237,
+    "species": 3,
+    "pos": [
+      -0.435,
+      0.74,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 237 value 2370"
+  },
+  {
+    "seq_id": 238,
+    "species": 1,
+    "pos": [
+      -0.293,
+      0.74,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 238 value 2380"
+  },
+  {
+    "seq_id": 239,
+    "species": 2,
+    "pos": [
+      -0.147,
+      0.74,
+      -3.993
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 239 value 2390"
+  },
+  {
+    "seq_id": 240,
+    "species": 3,
+    "pos": [
+      -0,
+      0.74,
+      -4
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 240 value 2400"
+  },
+  {
+    "seq_id": 241,
+    "species": 1,
+    "pos": [
+      0.147,
+      0.74,
+      -3.993
+    ],
+    "color": "#f59e0b",
+    "aria_label": "Atom sequence 241 value 2410"
+  },
+  {
+    "seq_id": 242,
+    "species": 2,
+    "pos": [
+      0.293,
+      0.74,
+      -3.971
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 242 value 2420"
+  },
+  {
+    "seq_id": 243,
+    "species": 3,
+    "pos": [
+      0.435,
+      0.74,
+      -3.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 243 value 2430"
+  },
+  {
+    "seq_id": 244,
+    "species": 1,
+    "pos": [
+      0.574,
+      0.74,
+      -3.886
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 244 value 2440"
+  },
+  {
+    "seq_id": 245,
+    "species": 2,
+    "pos": [
+      0.707,
+      0.74,
+      -3.823
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 245 value 2450"
+  },
+  {
+    "seq_id": 246,
+    "species": 3,
+    "pos": [
+      0.833,
+      0.74,
+      -3.747
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 246 value 2460"
+  },
+  {
+    "seq_id": 247,
+    "species": 1,
+    "pos": [
+      0.952,
+      0.74,
+      -3.66
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 247 value 2470"
+  },
+  {
+    "seq_id": 248,
+    "species": 2,
+    "pos": [
+      1.061,
+      0.74,
+      -3.561
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 248 value 2480"
+  },
+  {
+    "seq_id": 249,
+    "species": 3,
+    "pos": [
+      1.16,
+      0.74,
+      -3.452
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 249 value 2490"
+  },
+  {
+    "seq_id": 250,
+    "species": 1,
+    "pos": [
+      1.247,
+      0.74,
+      -3.333
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 250 value 2500"
+  },
+  {
+    "seq_id": 251,
+    "species": 2,
+    "pos": [
+      1.323,
+      0.74,
+      -3.207
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 251 value 2510"
+  },
+  {
+    "seq_id": 252,
+    "species": 3,
+    "pos": [
+      1.386,
+      0.74,
+      -3.074
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 252 value 2520"
+  },
+  {
+    "seq_id": 253,
+    "species": 1,
+    "pos": [
+      1.435,
+      0.74,
+      -2.935
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 253 value 2530"
+  },
+  {
+    "seq_id": 254,
+    "species": 2,
+    "pos": [
+      1.471,
+      0.74,
+      -2.793
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 254 value 2540"
+  },
+  {
+    "seq_id": 255,
+    "species": 3,
+    "pos": [
+      1.493,
+      0.74,
+      -2.647
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 255 value 2550"
+  },
+  {
+    "seq_id": 256,
+    "species": 1,
+    "pos": [
+      1.5,
+      0.82,
+      -2.5
+    ],
+    "color": "#10b981",
+    "aria_label": "Atom sequence 256 value 2560"
+  }
+]

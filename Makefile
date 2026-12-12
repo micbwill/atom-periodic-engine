@@ -29,3 +29,6 @@ timetravel:
 
 test:
 	CGO_ENABLED=1 go test -v ./pkg/...
+
+enterprise:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/enterprise
