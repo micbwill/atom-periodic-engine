@@ -200,3 +200,11 @@ Committed ACID Transfers : 1999872 | Rejected: 0 | Total Volume: \$2.00M
 Elapsed Time             : 50.084716ms
 Sustained Throughput     : 39.93 Million Double-Entry Transfers/sec
 ```
+
+### 10. Raw Linux `io_uring` (`QD=16`) `O_DIRECT` NVMe Engine (`make uringbench`)
+Invokes `SYS_io_uring_setup` and `SYS_io_uring_enter` directly from C11 (zero `liburing` dependency) to submit 16 parallel 64 KB `O_DIRECT` DMA write SQEs per syscall—more than **3.3x faster** than single-syscall `O_DIRECT` (`7.21M/s`):
+```text
+=== RAW LINUX IO_URING (QD=16) O_DIRECT NVME BENCHMARK ===
+Verified io_uring Atoms : 9999360 across 3 segments in 415.968603ms
+Sustained io_uring Rate : 24.04 M Atoms/sec | 1.43 GB/sec (16x 64KB SQEs per Syscall)
+```
