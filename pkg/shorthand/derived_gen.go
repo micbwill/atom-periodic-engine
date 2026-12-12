@@ -12,6 +12,7 @@ func DerivedEntries() []Entry {
 		{Code: "p-fab", Name: "AutoPkg-fabric", Target: "pkg/fabric", Description: "Auto-derived package module from ./pkg/fabric"},
 		{Code: "p-fed", Name: "AutoPkg-federation", Target: "pkg/federation", Description: "Auto-derived package module from ./pkg/federation"},
 		{Code: "p-gpu", Name: "AutoPkg-gpu", Target: "pkg/gpu", Description: "Auto-derived package module from ./pkg/gpu"},
+		{Code: "p-har", Name: "AutoPkg-harvest", Target: "pkg/harvest", Description: "Auto-derived package module from ./pkg/harvest"},
 		{Code: "p-ker", Name: "AutoPkg-kernel", Target: "pkg/kernel", Description: "Auto-derived package module from ./pkg/kernel"},
 		{Code: "p-led", Name: "AutoPkg-ledger", Target: "pkg/ledger", Description: "Auto-derived package module from ./pkg/ledger"},
 		{Code: "p-lin", Name: "AutoPkg-lineage", Target: "pkg/lineage", Description: "Auto-derived package module from ./pkg/lineage"},

@@ -405,5 +405,28 @@ func (g *Gateway) Handler() http.Handler {
 		_ = json.NewEncoder(w).Encode(rep)
 	})
 
+	mux.HandleFunc("/v1/quantum/dwave-solve", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			Corridor string `json:"corridor"`
+			NumVars  int    `json:"num_vars"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req.Corridor == "" {
+			req.Corridor = "haida-gwaii-sandspit-microgrid"
+		}
+		prob := quantum.BuildCorridorQUBO(req.Corridor, req.NumVars)
+		res, err := quantum.SolveAndSealQUBO(g.Engine, g.Lineage, "", "", prob)
+		if err != nil {
+			http.Error(w, `{"error":"quantum dispatch failed"}`, http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(res)
+	})
+
 	return mux
 }

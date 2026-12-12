@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"atom-periodic-engine/pkg/harvest"
 	"atom-periodic-engine/pkg/lattice"
@@ -66,11 +67,7 @@ func main() {
 		}
 		defer runMu.Unlock()
 
-		rep, err := harvest.RunBranchingHarvest(eng, chain, "frontier_cursor.json", 20)
-		if err != nil {
-			http.Error(w, fmt.Sprintf(`{"error":%q}`, err.Error()), http.StatusInternalServerError)
-			return
-		}
+		rep := harvest.RunFrontierRouter(eng, chain, harvest.DefaultFrontierEndpoints(), "frontier_cursor.json", nil, 1, 250*time.Millisecond)
 		lastReport = rep
 		latRep, _ := lattice.DiscoverAndSynthesizeLattices(eng, chain, rep.DiscoveredCategories, rep.CrossRoutedRepos)
 		lastLattice = latRep
