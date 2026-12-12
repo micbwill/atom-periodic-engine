@@ -57,6 +57,7 @@ func main() {
 	n0.ViewNumber.Store(1)
 
 	stop := make(chan struct{})
+	n0.InitFastSockets()
 	go n0.RunLoop(stop)
 	go n1.RunLoop(stop)
 	go n2.RunLoop(stop)

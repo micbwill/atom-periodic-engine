@@ -5,30 +5,54 @@ import (
 	"encoding/binary"
 	"net"
 	"sync/atomic"
+	"syscall"
 	"time"
+	"unsafe"
 
 	"atom-periodic-engine/pkg/crypto"
+	"atom-periodic-engine/pkg/federation"
 	"atom-periodic-engine/pkg/wal"
 )
 
 const SpeciesCommitAck = 0xFF02
 
 type ClusterNode struct {
-	ID              uint16
-	SecretK0        uint64
-	SecretK1        uint64
-	IsPrimary       atomic.Bool
-	ViewNumber      atomic.Uint32
-	LocalSeq        atomic.Uint64
-	QuorumCommit    atomic.Uint64
-	StateHash       atomic.Uint64
-	ByzantineDrops  atomic.Uint64
-	AckedByPeer1    atomic.Uint64
-	AckedByPeer2    atomic.Uint64
-	Engine          *wal.AtomEngine
-	Conn            *net.UDPConn
-	Peer1Addr       *net.UDPAddr
-	Peer2Addr       *net.UDPAddr
+	ID             uint16
+	SecretK0       uint64
+	SecretK1       uint64
+	IsPrimary      atomic.Bool
+	ViewNumber     atomic.Uint32
+	LocalSeq       atomic.Uint64
+	QuorumCommit   atomic.Uint64
+	StateHash      atomic.Uint64
+	ByzantineDrops atomic.Uint64
+	AckedByPeer1   atomic.Uint64
+	AckedByPeer2   atomic.Uint64
+	Engine         *wal.AtomEngine
+	Conn           *net.UDPConn
+	Peer1Addr      *net.UDPAddr
+	Peer2Addr      *net.UDPAddr
+
+	rawFD   int
+	peer1SA syscall.RawSockaddrInet4
+	peer2SA syscall.RawSockaddrInet4
+	hasRaw  bool
+}
+
+func (n *ClusterNode) InitFastSockets() {
+	if n.Conn == nil {
+		return
+	}
+	fd, sa1, err := federation.RawSockaddr(n.Conn, n.Peer1Addr)
+	if err == nil && fd >= 0 {
+		n.rawFD = fd
+		n.peer1SA = sa1
+		if n.Peer2Addr != nil {
+			_, sa2, _ := federation.RawSockaddr(n.Conn, n.Peer2Addr)
+			n.peer2SA = sa2
+		}
+		n.hasRaw = true
+	}
 }
 
 func (n *ClusterNode) ApplyDeterministicRSM(atoms []wal.Atom) {
@@ -48,12 +72,33 @@ func (n *ClusterNode) ApplyDeterministicRSM(atoms []wal.Atom) {
 }
 
 func (n *ClusterNode) sendWireBatch(atoms []wal.Atom, commitWatermark uint64, targets ...*net.UDPAddr) {
-	var buf bytes.Buffer
+	wire := make([]wal.Atom, len(atoms))
 	for i := range atoms {
-		frame := atoms[i]
-		frame.DeadlineTSC = commitWatermark
-		crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &frame)
-		_ = binary.Write(&buf, binary.LittleEndian, &frame)
+		wire[i] = atoms[i]
+		wire[i].DeadlineTSC = commitWatermark
+		crypto.SealAtomMAC(n.SecretK0, n.SecretK1, &wire[i])
+	}
+
+	if n.hasRaw {
+		for _, t := range targets {
+			if t == nil {
+				continue
+			}
+			if t == n.Peer1Addr {
+				_, _ = federation.SendAtomsMmsg(n.rawFD, unsafe.Pointer(&n.peer1SA), uint32(unsafe.Sizeof(n.peer1SA)), wire)
+			} else if t == n.Peer2Addr {
+				_, _ = federation.SendAtomsMmsg(n.rawFD, unsafe.Pointer(&n.peer2SA), uint32(unsafe.Sizeof(n.peer2SA)), wire)
+			} else {
+				_, sa, _ := federation.RawSockaddr(n.Conn, t)
+				_, _ = federation.SendAtomsMmsg(n.rawFD, unsafe.Pointer(&sa), uint32(unsafe.Sizeof(sa)), wire)
+			}
+		}
+		return
+	}
+
+	var buf bytes.Buffer
+	for i := range wire {
+		_ = binary.Write(&buf, binary.LittleEndian, &wire[i])
 		if buf.Len() >= 1280 {
 			for _, t := range targets {
 				if t != nil {
@@ -106,15 +151,16 @@ func (n *ClusterNode) HealReplica(target *net.UDPAddr, peerCurrentSeq uint64) (i
 
 func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 	_ = wal.PinWorker(int(n.ID+1), uint32(n.ID+1))
+	n.InitFastSockets()
 	pkt := make([]byte, 2048)
-	batch := make([]wal.Atom, 0, 32)
+	batch := make([]wal.Atom, 0, 128)
 
 	for {
 		select {
 		case <-stop:
 			return
 		default:
-			_ = n.Conn.SetReadDeadline(time.Now().Add(20 * time.Millisecond))
+			_ = n.Conn.SetReadDeadline(time.Now().Add(10 * time.Millisecond))
 			bytesRead, srcAddr, err := n.Conn.ReadFromUDP(pkt)
 			if err != nil || bytesRead < 64 {
 				continue
@@ -130,7 +176,6 @@ func (n *ClusterNode) RunLoop(stop <-chan struct{}) {
 					continue
 				}
 
-				// Zero-Trust Ingress Gate: reject any unauthenticated/forged Atom before touching state
 				if !crypto.VerifyAtomMAC(n.SecretK0, n.SecretK1, &a) {
 					n.ByzantineDrops.Add(1)
 					continue
