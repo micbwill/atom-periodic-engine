@@ -170,3 +170,15 @@ Starts the zero-dependency real-time SSE spatial server (`http://localhost:8080/
 ```bash
 make live
 ```
+
+### 7. Head-to-Head Latency & Silicon `perf stat` Benchmark (`make compare`)
+Direct comparison across **512,000 events** (512-record batches) on Intel ThinkCentre M710q (`perf stat` IPC: **1.73 insn/cycle**):
+```text
+=== HEAD-TO-HEAD BENCHMARK (512000 Events | 512-Record Batches) ===
+Engine                   | Throughput     | p50 Batch  | p99 Batch  | p99.9 Batch
+-------------------------|----------------|------------|------------|------------
+Legacy JSON + BufIO      |     1.52 M/s   | 288µs      | 692µs      | 774µs     
+Atom Periodic Engine     |    52.15 M/s   | 9.412µs    | 23.275µs   | 33.011µs  
+
+Net Throughput Advantage: 34.2x faster than Legacy JSON WAL
+```
