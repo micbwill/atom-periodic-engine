@@ -164,6 +164,34 @@ func (h *LiveSpatialHub) Handler(webDir string) http.Handler {
 		http.ServeFile(w, r, outPDF)
 	})
 
+	h.RegisterGPUEndpoints(mux)
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))
 	return mux
+}
+
+// RegisterGPUEndpoints adds raw 64-byte binary mmap ring snapshot delivery for WebGPU compute shaders.
+func (h *LiveSpatialHub) RegisterGPUEndpoints(mux *http.ServeMux) {
+	mux.HandleFunc("/snapshot.bin", func(w http.ResponseWriter, r *http.Request) {
+		if h.Engine == nil {
+			http.Error(w, "engine not attached", http.StatusServiceUnavailable)
+			return
+		}
+		head := h.NextSeq.Load()
+		var start uint64 = 1
+		if head > 65536 {
+			start = head - 65535
+		}
+		atoms, err := h.Engine.ReadAtoms(start, 65536)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("X-Atom-Count", fmt.Sprintf("%d", len(atoms)))
+		var buf bytes.Buffer
+		for i := range atoms {
+			_ = binary.Write(&buf, binary.LittleEndian, &atoms[i])
+		}
+		_, _ = w.Write(buf.Bytes())
+	})
 }

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Atom Periodic Engine — WebGPU Direct Silicon Lattice</title>
+  <style>
+    body { margin: 0; background: #04070f; color: #f8fafc; font-family: monospace; overflow: hidden; }
+    #hud {
+      position: absolute; top: 16px; left: 16px; z-index: 10;
+      background: rgba(15, 23, 42, 0.92); padding: 14px 18px;
+      border: 1px solid #10b981; border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main id="hud" role="region" aria-label="WebGPU Silicon Telemetry">
+    <strong>ATOM PERIODIC ENGINE // WEBGPU DIRECT DMA LATTICE</strong><br/>
+    <p id="status" role="status" aria-live="polite">Initializing WebGPU Compute Pipeline...</p>
+  </main>
+  <canvas id="gpuCanvas"></canvas>
+
+  <script type="module">
+    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('gpuCanvas');
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    if (!navigator.gpu) {
+      statusEl.textContent = "WebGPU not enabled in this browser—use Chrome/Edge with Vulkan/WebGPU enabled, or open /xr_lattice.html.";
+      throw new Error("WebGPU unavailable");
+    }
+
+    const adapter = await navigator.gpu.requestAdapter();
+    const device = await adapter.requestDevice();
+    const ctx = canvas.getContext('webgpu');
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device, format, alphaMode: 'opaque' });
+
+    const MAX_ATOMS = 65536;
+    const atomBuffer = device.createBuffer({
+      size: MAX_ATOMS * 64,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+    });
+    const instanceBuffer = device.createBuffer({
+      size: MAX_ATOMS * 32,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX,
+    });
+    const uniformBuffer = device.createBuffer({
+      size: 16,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    });
+
+    const shaderCode = `
+      struct Atom {
+        magic: u32, species_valence: u32, seq_lo: u32, seq_hi: u32,
+        hlc_lo: u32, hlc_hi: u32, deadline_lo: u32, deadline_hi: u32,
+        wrap_epoch: u32, prev_crc32c: u32, body0: u32, body1: u32,
+        body2: u32, body3: u32, body4: u32, crc32c: u32,
+      };
+      struct Inst { pos: vec4<f32>, color: vec4<f32> };
+      @group(0) @binding(0) var<storage, read> atoms: array<Atom>;
+      @group(0) @binding(1) var<storage, read_write> insts: array<Inst>;
+      @group(0) @binding(2) var<uniform> params: vec4<f32>;
+
+      @compute @workgroup_size(256)
+      fn cs_main(@builtin(global_invocation_id) gid: vec3<u32>) {
+        let idx = gid.x;
+        if (idx >= u32(params.y)) { return; }
+        let a = atoms[idx];
+        if (a.magic != 0x41544F4Du) { insts[idx].pos = vec4<f32>(0.0); return; }
+        let seq = f32(a.seq_lo);
+        let theta = (seq % 128.0) * (6.2831853 / 128.0) + params.x * 0.5;
+        let r = 1.6;
+        let y = ((seq / 128.0) % 3.0) - 1.5;
+        insts[idx].pos = vec4<f32>(r * cos(theta), y, r * sin(theta) - 4.0, 1.0);
+        insts[idx].color = vec4<f32>(0.1, 0.85, 0.65, 1.0);
+      }
+
+      struct VSOut { @builtin(position) pos: vec4<f32>, @location(0) color: vec4<f32> };
+      @vertex
+      fn vs_main(@builtin(vertex_index) vid: u32, @location(0) ipos: vec4<f32>, @location(1) icolor: vec4<f32>) -> VSOut {
+        var quad = array<vec2<f32>, 6>(
+          vec2(-0.015, -0.015), vec2(0.015, -0.015), vec2(-0.015, 0.015),
+          vec2(-0.015,  0.015), vec2(0.015, -0.015), vec2(0.015,  0.015)
+        );
+        let p = ipos.xyz + vec3<f32>(quad[vid], 0.0);
+        let z = max(0.2, -p.z);
+        var out: VSOut;
+        out.pos = vec4<f32>(p.x / z, p.y / z, 0.5, 1.0);
+        out.color = icolor;
+        return out;
+      }
+
+      @fragment
+      fn fs_main(in: VSOut) -> @location(0) vec4<f32> { return in.color; }
+    `;
+
+    const mod = device.createShaderModule({ code: shaderCode });
+    const computePipeline = device.createComputePipeline({
+      layout: 'auto',
+      compute: { module: mod, entryPoint: 'cs_main' },
+    });
+    const renderPipeline = device.createRenderPipeline({
+      layout: 'auto',
+      vertex: {
+        module: mod,
+        entryPoint: 'vs_main',
+        buffers: [{
+          arrayStride: 32,
+          stepMode: 'instance',
+          attributes: [
+            { shaderLocation: 0, offset: 0, format: 'float32x4' },
+            { shaderLocation: 1, offset: 16, format: 'float32x4' },
+          ],
+        }],
+      },
+      fragment: { module: mod, entryPoint: 'fs_main', targets: [{ format }] },
+      primitive: { topology: 'triangle-list' },
+    });
+
+    const bindGroup = device.createBindGroup({
+      layout: computePipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: atomBuffer } },
+        { binding: 1, resource: { buffer: instanceBuffer } },
+        { binding: 2, resource: { buffer: uniformBuffer } },
+      ],
+    });
+
+    let activeCount = 0;
+    async function syncMmapSnapshot() {
+      try {
+        const res = await fetch('/snapshot.bin');
+        if (!res.ok) return;
+        const raw = await res.arrayBuffer();
+        activeCount = Math.min(MAX_ATOMS, Math.floor(raw.byteLength / 64));
+        if (activeCount > 0) {
+          device.queue.writeBuffer(atomBuffer, 0, raw, 0, activeCount * 64);
+          statusEl.textContent = `WebGPU Direct Binary DMA: ${activeCount} 64-byte Atoms (${(activeCount*64/1024).toFixed(1)} KB) in VRAM`;
+        }
+      } catch (_) {}
+    }
+    setInterval(syncMmapSnapshot, 100);
+
+    function frame(t) {
+      if (activeCount > 0) {
+        device.queue.writeBuffer(uniformBuffer, 0, new Float32Array([t * 0.001, activeCount, 0, 0]));
+        const enc = device.createCommandEncoder();
+        const cp = enc.beginComputePass();
+        cp.setPipeline(computePipeline);
+        cp.setBindGroup(0, bindGroup);
+        cp.dispatchWorkgroups(Math.ceil(activeCount / 256));
+        cp.end();
+
+        const rp = enc.beginRenderPass({
+          colorAttachments: [{
+            view: ctx.getCurrentTexture().createView(),
+            clearValue: { r: 0.015, g: 0.025, b: 0.06, a: 1 },
+            loadOp: 'clear',
+            storeOp: 'store',
+          }],
+        });
+        rp.setPipeline(renderPipeline);
+        rp.setVertexBuffer(0, instanceBuffer);
+        rp.draw(6, activeCount, 0, 0);
+        rp.end();
+        device.queue.submit([enc.finish()]);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
