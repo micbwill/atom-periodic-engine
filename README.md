@@ -164,3 +164,9 @@ Projects the exact same 64-byte `Atom` lattice into standalone regulator-ready P
 [PDF AUDIT] Generated ./audit_certificate.pdf (256 SipHash-authenticated Atoms)
 [VR/AR XR]  Exported ./web/spatial_scene.json (256 3D spatial nodes + ARIA cues)
 ```
+
+### 6. Bidirectional Live WebXR 3D Lattice & On-Demand PDF Server (`make live`)
+Starts the zero-dependency real-time SSE spatial server (`http://localhost:8080/xr_lattice.html`), binary 64-byte `POST /ingest` gateway, and live ISO PDF 1.4 compliance certificate generator (`/audit.pdf`):
+```bash
+make live
+```
