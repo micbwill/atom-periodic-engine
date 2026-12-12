@@ -191,3 +191,12 @@ Detected Silicon : Intel(R) HD Graphics 630 (KBL GT2) (Vendor 0x8086) (Vulkan GP
 Scanned Lattice  : 1000000 Atoms (61.04 MB) in 3.189537ms
 Valence Matched  : 250000 Atoms | Reduction Sum: 250000 | Scan Bandwidth: 18.69 GB/sec
 ```
+
+### 9. Cache-Aligned Double-Entry Financial Ledger (`make ledgerbench`)
+Executes strict ACID double-entry accounting transfers (`debit_id`, `credit_id`, `amount`, `FLAG_NO_OVERDRAFT`) packed directly inside the 20-byte `Atom.Body` over 32-byte cache-aligned accounts (`2 per cache line`) and seals every transfer into `AtomWal`:
+```text
+=== DOUBLE-ENTRY FINANCIAL LEDGER BENCHMARK ===
+Committed ACID Transfers : 1999872 | Rejected: 0 | Total Volume: \$2.00M
+Elapsed Time             : 50.084716ms
+Sustained Throughput     : 39.93 Million Double-Entry Transfers/sec
+```
