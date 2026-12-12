@@ -30,8 +30,8 @@ func main() {
 		k0          = uint64(0x9E3779B97F4A7C15)
 		k1          = uint64(0xBF58476D1CE4E5B9)
 		numAccounts = 16_384
-		totalTx     = 64_000 // 1,000 batches of 64 ACID transfers
-		batchSize   = 64
+		totalTx     = 256_000 // 1,000 batches of 64 ACID transfers
+		batchSize   = 512
 	)
 
 	dirs := []string{"./cl_node0", "./cl_node1", "./cl_node2"}
