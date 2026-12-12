@@ -6,7 +6,6 @@ import (
 	"log"
 	"net"
 	"os"
-	"sync/atomic"
 	"time"
 
 	"atom-periodic-engine/pkg/consensus"
@@ -40,9 +39,9 @@ func main() {
 	defer c1.Close()
 	defer c2.Close()
 
-	e0, _ := wal.OpenAtomEngine(hots[0], dirs[0], 1<<16, 1<<18, -1)
-	e1, _ := wal.OpenAtomEngine(hots[1], dirs[1], 1<<16, 1<<18, -1)
-	e2, _ := wal.OpenAtomEngine(hots[2], dirs[2], 1<<16, 1<<18, -1)
+	e0, _ := wal.OpenAtomEngine(hots[0], dirs[0], 1<<20, 1<<22, -1)
+	e1, _ := wal.OpenAtomEngine(hots[1], dirs[1], 1<<20, 1<<22, -1)
+	e2, _ := wal.OpenAtomEngine(hots[2], dirs[2], 1<<20, 1<<22, -1)
 
 	n0 := &consensus.ClusterNode{ID: 0, Engine: e0, Conn: c0, Peer1Addr: u1, Peer2Addr: u2}
 	n1 := &consensus.ClusterNode{ID: 1, Engine: e1, Conn: c1}
@@ -56,7 +55,6 @@ func main() {
 	go n1.RunLoop(stop)
 	go n2.RunLoop(stop)
 
-	var totalSent atomic.Uint64
 	batch := make([]wal.Atom, 64)
 	for i := range batch {
 		batch[i].Magic = 0x41544F4D
@@ -67,28 +65,23 @@ func main() {
 
 	fmt.Println("=== 3-NODE FLEXIBLE PAXOS QUORUM CLUSTER LIVE ===")
 
-	// Phase 1: Normal 3-node replication
 	for step := 0; step < 50; step++ {
 		n0.ReplicateQuorum(batch)
-		totalSent.Add(64)
-		time.Sleep(5 * time.Millisecond)
+		time.Sleep(2 * time.Millisecond)
 	}
 	time.Sleep(30 * time.Millisecond)
 	fmt.Printf("[PHASE 1: HEALTHY] Primary Seq=%d | QuorumCommit=%d | Node1=%d | Node2=%d\n",
 		n0.LocalSeq.Load(), n0.QuorumCommit.Load(), n1.LocalSeq.Load(), n2.LocalSeq.Load())
 
-	// Phase 2: Sever Node 2 (simulate asymmetric partition / dead SSD) -> Cluster keeps committing via Node 0 + Node 1!
 	n0.Peer2Addr = nil
 	for step := 0; step < 50; step++ {
 		n0.ReplicateQuorum(batch)
-		totalSent.Add(64)
-		time.Sleep(5 * time.Millisecond)
+		time.Sleep(2 * time.Millisecond)
 	}
 	time.Sleep(30 * time.Millisecond)
 	fmt.Printf("[PHASE 2: NODE 2 PARTITIONED] Primary Seq=%d | QuorumCommit=%d | Node1=%d | Node2(Stale)=%d\n",
 		n0.LocalSeq.Load(), n0.QuorumCommit.Load(), n1.LocalSeq.Load(), n2.LocalSeq.Load())
 
-	// Phase 3: Kill Primary (Node 0) -> Promote Node 1 to View 2 Leader with zero data loss!
 	n0.IsPrimary.Store(false)
 	n1.IsPrimary.Store(true)
 	n1.ViewNumber.Store(2)
@@ -96,6 +89,8 @@ func main() {
 		n1.ViewNumber.Load(), n1.LocalSeq.Load())
 
 	close(stop)
+	c0.Close(); c1.Close(); c2.Close()
+	time.Sleep(30 * time.Millisecond)
 	e0.Close()
 	e1.Close()
 	e2.Close()
