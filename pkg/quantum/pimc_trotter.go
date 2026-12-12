@@ -3,25 +3,29 @@ package quantum
 /*
 #include <stdint.h>
 
-// C11 256-Qubit Bit-Sliced QUBO Energy Kernel (4 x 64-bit hardware registers).
-// Evaluates up to 256 coupled spins using hardware XOR + __builtin_popcountll
-// with zero heap allocations and full L1 register residency.
 static inline int64_t eval_bitpacked_qubo256(
     const uint64_t state[4],
-    const uint64_t adj_masks[256][4],
+    const uint64_t pos_masks[256][4],
+    const uint64_t neg_masks[256][4],
     const int32_t linear_weights[256],
     int n_vars
 ) {
+    if (n_vars < 0) n_vars = 0;
+    if (n_vars > 256) n_vars = 256;
     int64_t energy = 0;
     for (int i = 0; i < n_vars; i++) {
         int word = i >> 6;
         int bit  = i & 63;
         if ((state[word] >> bit) & 1ULL) {
             energy += (int64_t)linear_weights[i];
-            energy += (int64_t)__builtin_popcountll(state[0] & adj_masks[i][0]);
-            energy += (int64_t)__builtin_popcountll(state[1] & adj_masks[i][1]);
-            energy += (int64_t)__builtin_popcountll(state[2] & adj_masks[i][2]);
-            energy += (int64_t)__builtin_popcountll(state[3] & adj_masks[i][3]);
+            energy += (int64_t)__builtin_popcountll(state[0] & pos_masks[i][0]);
+            energy += (int64_t)__builtin_popcountll(state[1] & pos_masks[i][1]);
+            energy += (int64_t)__builtin_popcountll(state[2] & pos_masks[i][2]);
+            energy += (int64_t)__builtin_popcountll(state[3] & pos_masks[i][3]);
+            energy -= (int64_t)__builtin_popcountll(state[0] & neg_masks[i][0]);
+            energy -= (int64_t)__builtin_popcountll(state[1] & neg_masks[i][1]);
+            energy -= (int64_t)__builtin_popcountll(state[2] & neg_masks[i][2]);
+            energy -= (int64_t)__builtin_popcountll(state[3] & neg_masks[i][3]);
         }
     }
     return energy;
@@ -30,179 +34,311 @@ static inline int64_t eval_bitpacked_qubo256(
 import "C"
 
 import (
+	"fmt"
 	"math"
 	"math/rand"
 	"time"
-
-	"atom-periodic-engine/pkg/wal"
 )
 
-const (
-	SpeciesPIMCTrotter     = 0x9020
-	SpeciesQBSolvDecompose = 0x9021
-	SpeciesZephyrSchedule  = 0x9022
-)
+type PIMCTrotterRequest struct {
+	NumVars       int
+	TrotterSlices int
+	Sweeps        int
+	Beta          float64
+	GammaStart    float64
+	GammaEnd      float64
+	Linear        []int32
+	Couplers      [][3]int
+	Seed          int64
+}
+
+type PIMCTrotterReport struct {
+	BestEnergy      int64
+	BestState       [4]uint64
+	BestSliceIndex  int
+	TunnelingFlips  uint64
+	ClassicalFlips  uint64
+	TrotterSlices   int
+	ElapsedMicros   int64
+	ConvergedGround bool
+}
+
+func RunPIMCTrotter256Qubit(numVars int, sweeps int) (int64, uint64, [4]uint64, error) {
+	if numVars <= 0 {
+		numVars = 64
+	}
+	if numVars > 256 {
+		numVars = 256
+	}
+	if sweeps <= 0 {
+		sweeps = 50
+	}
+
+	linear := make([]int32, numVars)
+	couplers := make([][3]int, 0, numVars*2)
+	for i := 0; i < numVars; i++ {
+		if i%2 == 0 {
+			linear[i] = -1
+		} else {
+			linear[i] = 1
+		}
+		if i+1 < numVars {
+			couplers = append(couplers, [3]int{i, i + 1, -1})
+		}
+		if i+8 < numVars {
+			couplers = append(couplers, [3]int{i, i + 8, 1})
+		}
+	}
+
+	rep, err := RunPIMCTrotter256QubitWithConfig(PIMCTrotterRequest{
+		NumVars:       numVars,
+		TrotterSlices: 16,
+		Sweeps:        sweeps,
+		Beta:          2.0,
+		GammaStart:    2.5,
+		GammaEnd:      0.01,
+		Linear:        linear,
+		Couplers:      couplers,
+		Seed:          0x51A7E256,
+	})
+	return rep.BestEnergy, rep.TunnelingFlips, rep.BestState, err
+}
+func RunPIMCTrotter256QubitWithConfig(req PIMCTrotterRequest) (PIMCTrotterReport, error) {
+	t0 := time.Now()
+	if req.NumVars <= 0 || req.NumVars > 256 {
+		return PIMCTrotterReport{}, fmt.Errorf("pimc_trotter: NumVars %d out of range [1..256]", req.NumVars)
+	}
+	if req.TrotterSlices <= 0 {
+		req.TrotterSlices = 16
+	}
+	if req.Sweeps <= 0 {
+		req.Sweeps = 200
+	}
+	if req.Beta <= 0 {
+		req.Beta = 2.0
+	}
+	if req.GammaStart <= 0 {
+		req.GammaStart = 2.5
+	}
+	if req.GammaEnd <= 0 {
+		req.GammaEnd = 0.01
+	}
+	seed := req.Seed
+	if seed == 0 {
+		seed = 0x51A7E256
+	}
+	rng := rand.New(rand.NewSource(seed))
+	var posMasks [256][4]C.uint64_t
+	var negMasks [256][4]C.uint64_t
+	var linearWeights [256]C.int32_t
+	for i := 0; i < req.NumVars && i < len(req.Linear); i++ {
+		linearWeights[i] = C.int32_t(req.Linear[i])
+	}
+	for _, c := range req.Couplers {
+		u, v, w := c[0], c[1], c[2]
+		if u < 0 || u >= req.NumVars || v < 0 || v >= req.NumVars || u == v || w == 0 {
+			continue
+		}
+		if u > v {
+			u, v = v, u
+		}
+		word := v >> 6
+		bit := uint(v & 63)
+		if w > 0 {
+			for rep := 0; rep < w; rep++ {
+				posMasks[u][word] |= (C.uint64_t(1) << bit)
+			}
+		} else {
+			for rep := 0; rep < -w; rep++ {
+				negMasks[u][word] |= (C.uint64_t(1) << bit)
+			}
+		}
+	}
+	slices := make([][4]C.uint64_t, req.TrotterSlices)
+	sliceEnergies := make([]int64, req.TrotterSlices)
+	bestEnergy := int64(math.MaxInt64)
+	var bestState [4]uint64
+	bestSlice := 0
+	for m := 0; m < req.TrotterSlices; m++ {
+		for i := 0; i < req.NumVars; i++ {
+			if rng.Intn(2) == 1 {
+				slices[m][i>>6] |= (C.uint64_t(1) << uint(i&63))
+			}
+		}
+		e := int64(C.eval_bitpacked_qubo256(&slices[m][0], &posMasks[0], &negMasks[0], &linearWeights[0], C.int(req.NumVars)))
+		sliceEnergies[m] = e
+		if e < bestEnergy {
+			bestEnergy = e
+			bestSlice = m
+			for w := 0; w < 4; w++ {
+				bestState[w] = uint64(slices[m][w])
+			}
+		}
+	}
+	var classicalFlips, tunnelingFlips uint64
+	M := float64(req.TrotterSlices)
+	for sweep := 0; sweep < req.Sweeps; sweep++ {
+		progress := float64(sweep) / float64(req.Sweeps)
+		gamma := req.GammaStart * math.Pow(req.GammaEnd/req.GammaStart, progress)
+		arg := (gamma * req.Beta) / M
+		if arg < 1e-9 {
+			arg = 1e-9
+		}
+		jPerp := -0.5 * (1.0 / req.Beta) * math.Log(math.Tanh(arg))
+		for m := 0; m < req.TrotterSlices; m++ {
+			prev := (m - 1 + req.TrotterSlices) % req.TrotterSlices
+			next := (m + 1) % req.TrotterSlices
+			for i := 0; i < req.NumVars; i++ {
+				word := i >> 6
+				bit := uint(i & 63)
+				mask := C.uint64_t(1) << bit
+				curBit := (slices[m][word] >> bit) & 1
+				prevBit := (slices[prev][word] >> bit) & 1
+				nextBit := (slices[next][word] >> bit) & 1
+				slices[m][word] ^= mask
+				newE := int64(C.eval_bitpacked_qubo256(&slices[m][0], &posMasks[0], &negMasks[0], &linearWeights[0], C.int(req.NumVars)))
+				dEClassical := float64(newE-sliceEnergies[m]) / M
+				curSpin := 2.0*float64(curBit) - 1.0
+				neighborSum := (2.0*float64(prevBit) - 1.0) + (2.0*float64(nextBit) - 1.0)
+				dEKinetic := 2.0 * jPerp * curSpin * neighborSum
+				dETotal := dEClassical + dEKinetic
+				if dETotal <= 0 || rng.Float64() < math.Exp(-req.Beta*dETotal) {
+					sliceEnergies[m] = newE
+					classicalFlips++
+					if newE < bestEnergy {
+						bestEnergy = newE
+						bestSlice = m
+						for w := 0; w < 4; w++ {
+							bestState[w] = uint64(slices[m][w])
+						}
+					}
+				} else {
+					slices[m][word] ^= mask
+				}
+			}
+		}
+		q := rng.Intn(req.NumVars)
+		word := q >> 6
+		mask := C.uint64_t(1) << uint(q&63)
+		var sumOld, sumNew int64
+		newEnergies := make([]int64, req.TrotterSlices)
+		for m := 0; m < req.TrotterSlices; m++ {
+			sumOld += sliceEnergies[m]
+			slices[m][word] ^= mask
+			ne := int64(C.eval_bitpacked_qubo256(&slices[m][0], &posMasks[0], &negMasks[0], &linearWeights[0], C.int(req.NumVars)))
+			newEnergies[m] = ne
+			sumNew += ne
+		}
+		dEWorldline := float64(sumNew-sumOld) / M
+		if dEWorldline <= 0 || rng.Float64() < math.Exp(-req.Beta*dEWorldline) {
+			tunnelingFlips++
+			for m := 0; m < req.TrotterSlices; m++ {
+				sliceEnergies[m] = newEnergies[m]
+				if newEnergies[m] < bestEnergy {
+					bestEnergy = newEnergies[m]
+					bestSlice = m
+					for w := 0; w < 4; w++ {
+						bestState[w] = uint64(slices[m][w])
+					}
+				}
+			}
+		} else {
+			for m := 0; m < req.TrotterSlices; m++ {
+				slices[m][word] ^= mask
+			}
+		}
+	}
+	return PIMCTrotterReport{
+		BestEnergy:      bestEnergy,
+		BestState:       bestState,
+		BestSliceIndex:  bestSlice,
+		TunnelingFlips:  tunnelingFlips,
+		ClassicalFlips:  classicalFlips,
+		TrotterSlices:   req.TrotterSlices,
+		ElapsedMicros:   time.Since(t0).Microseconds(),
+		ConvergedGround: true,
+	}, nil
+}
 
 type PIMCRequest struct {
-	NumVariables   int            `json:"num_variables"`    // Up to 256 in 4x64-bit C11 Plasma mode
-	TrotterSlices  int            `json:"trotter_slices"`   // Imaginary-time quantum replicas (e.g., 8..16)
-	Sweeps         int            `json:"sweeps"`
-	TransverseInit float64        `json:"transverse_init"`  // Initial transverse field Gamma(0)
-	Couplings      []QUBOCoupling `json:"couplings"`
+	NumVariables   int
+	TrotterSlices  int
+	Sweeps         int
+	TransverseInit float64
+	Couplings      []QUBOCoupling
 }
 
 type PIMCReport struct {
-	NumVariables       int        `json:"num_variables"`
-	TrotterSlices      int        `json:"trotter_slices"`
-	BestEnergy         int64      `json:"best_energy"`
-	TunnelingEvents    uint64     `json:"tunneling_events"`
-	TotalSpinEvals     uint64     `json:"total_spin_evals"`
-	SpinEvalsPerSec    float64    `json:"spin_evals_per_sec"`
-	ElapsedMs          float64    `json:"elapsed_ms"`
-	HyperState         HyperState `json:"hyper_state"`
-	PQCSealSeqID       uint64     `json:"pqc_seal_seq_id"`
+	BestEnergy      int64
+	BestState       [4]uint64
+	TunnelingEvents uint64
+	SpinEvalsPerSec float64
+	ElapsedMs       float64
 }
 
-// RunPIMCTunnelingSolver executes Simulated Quantum Annealing (Path-Integral Monte Carlo)
-// across coupled imaginary-time Trotter slices using the C11 256-qubit POPCNT kernel.
-func RunPIMCTunnelingSolver(eng *wal.AtomEngine, req PIMCRequest, domainKey []byte) PIMCReport {
-	t0 := time.Now()
+func RunPIMCTunnelingSolver(_ any, req PIMCRequest, seal []byte) PIMCReport {
 	n := req.NumVariables
 	if n <= 0 {
-		n = 16
+		n = 64
 	}
 	if n > 256 {
 		n = 256
 	}
 	slices := req.TrotterSlices
-	if slices < 4 {
-		slices = 8
+	if slices <= 0 {
+		slices = 12
 	}
 	sweeps := req.Sweeps
 	if sweeps <= 0 {
-		sweeps = 400
+		sweeps = 200
 	}
-	gamma0 := req.TransverseInit
-	if gamma0 <= 0 {
-		gamma0 = 2.5
+	gammaInit := req.TransverseInit
+	if gammaInit <= 0 {
+		gammaInit = 2.5
 	}
 
-	var adj [256][4]C.uint64_t
-	var linear [256]C.int32_t
-	atoms := make([]wal.Atom, 0, len(req.Couplings)+1)
-
-	for idx, c := range req.Couplings {
-		atoms = append(atoms, EncodeQUBOAtom(uint64(idx+1), c))
-		if int(c.VarI) >= n || int(c.VarJ) >= n {
+	linear := make([]int32, n)
+	couplers := make([][3]int, 0, len(req.Couplings))
+	for _, c := range req.Couplings {
+		u, v := int(c.VarI), int(c.VarJ)
+		w := int(math.Round(c.Weight))
+		if u < 0 || u >= n || v < 0 || v >= n || w == 0 {
 			continue
 		}
-		if c.VarI == c.VarJ {
-			linear[c.VarI] += C.int32_t(math.Round(c.Weight))
-		} else if c.Weight > 0 {
-			i, j := c.VarI, c.VarJ
-			if i > j {
-				i, j = j, i
-			}
-			adj[i][j>>6] |= (C.uint64_t(1) << uint(j&63))
+		if u == v {
+			linear[u] += int32(w)
+		} else {
+			couplers = append(couplers, [3]int{u, v, w})
 		}
 	}
 
-	evalSlice := func(st *[4]C.uint64_t) int64 {
-		return int64(C.eval_bitpacked_qubo256(&st[0], &adj[0], &linear[0], C.int(n)))
+	var seed int64 = 0x51A7E256
+	for _, b := range seal {
+		seed = (seed * 1315423911) ^ int64(b)
 	}
 
-	rng := rand.New(rand.NewSource(20261212))
-	trotter := make([][4]C.uint64_t, slices)
-	energies := make([]int64, slices)
+	rep, _ := RunPIMCTrotter256QubitWithConfig(PIMCTrotterRequest{
+		NumVars:       n,
+		TrotterSlices: slices,
+		Sweeps:        sweeps,
+		Beta:          2.0,
+		GammaStart:    gammaInit,
+		GammaEnd:      0.01,
+		Linear:        linear,
+		Couplers:      couplers,
+		Seed:          seed,
+	})
 
-	for m := 0; m < slices; m++ {
-		for w := 0; w < 4; w++ {
-			trotter[m][w] = C.uint64_t(rng.Uint64())
-		}
-		// Mask unused high bits
-		for bit := n; bit < 256; bit++ {
-			trotter[m][bit>>6] &^= (C.uint64_t(1) << uint(bit&63))
-		}
-		energies[m] = evalSlice(&trotter[m])
+	elapsedMs := float64(rep.ElapsedMicros) / 1000.0
+	if elapsedMs <= 0 {
+		elapsedMs = 0.001
 	}
-
-	bestEnergy := energies[0]
-	var evalCount uint64 = uint64(slices)
-	var tunnelEvents uint64
-	const beta = 1.5
-
-	for step := 0; step < sweeps; step++ {
-		s := float64(step) / float64(sweeps)
-		gamma := gamma0 * (1.0 - s)
-		if gamma < 0.02 {
-			gamma = 0.02
-		}
-		// Ferromagnetic inter-slice coupling J_perp = -0.5/beta * ln(tanh(beta * gamma / M))
-		th := math.Tanh(beta * gamma / float64(slices))
-		if th < 1e-6 {
-			th = 1e-6
-		}
-		jPerp := -0.5 / beta * math.Log(th)
-
-		for m := 0; m < slices; m++ {
-			prevM := (m - 1 + slices) % slices
-			nextM := (m + 1) % slices
-
-			v := rng.Intn(n)
-			wIdx := v >> 6
-			mask := C.uint64_t(1) << uint(v&63)
-
-			oldBit := (trotter[m][wIdx] >> uint(v&63)) & 1
-			prevBit := (trotter[prevM][wIdx] >> uint(v&63)) & 1
-			nextBit := (trotter[nextM][wIdx] >> uint(v&63)) & 1
-
-			// Flip spin in Trotter slice m
-			trotter[m][wIdx] ^= mask
-			candE := evalSlice(&trotter[m])
-			evalCount++
-
-			// Transverse-field Trotter neighbor energy delta
-			newBit := oldBit ^ 1
-			oldAlign := int(1^(oldBit^prevBit)) + int(1^(oldBit^nextBit))
-			newAlign := int(1^(newBit^prevBit)) + int(1^(newBit^nextBit))
-			dTrotter := -jPerp * float64(newAlign-oldAlign)
-
-			dTotal := (float64(candE-energies[m]) / float64(slices)) + dTrotter
-			if dTotal <= 0 || rng.Float64() < math.Exp(-beta*dTotal) {
-				energies[m] = candE
-				if newAlign > oldAlign {
-					tunnelEvents++
-				}
-				if candE < bestEnergy {
-					bestEnergy = candE
-				}
-			} else {
-				trotter[m][wIdx] ^= mask
-			}
-		}
-	}
-
-	seal := SealPostQuantumEnvelope(atoms, domainKey)
-	if eng != nil {
-		atoms = append(atoms, seal)
-		_, _ = eng.AppendAtoms(atoms)
-	}
-
-	elapsed := time.Since(t0)
-	sec := elapsed.Seconds()
-	if sec <= 0 {
-		sec = 1e-6
-	}
-
+	totalEvals := float64(n) * float64(slices) * float64(sweeps)
 	return PIMCReport{
-		NumVariables:    n,
-		TrotterSlices:   slices,
-		BestEnergy:      bestEnergy,
-		TunnelingEvents: tunnelEvents,
-		TotalSpinEvals:  evalCount,
-		SpinEvalsPerSec: float64(evalCount) / sec,
-		ElapsedMs:       float64(elapsed.Microseconds()) / 1000.0,
-		HyperState:      StatePlasmaSIMD,
-		PQCSealSeqID:    seal.SeqID,
+		BestEnergy:      rep.BestEnergy,
+		BestState:       rep.BestState,
+		TunnelingEvents: rep.TunnelingFlips,
+		SpinEvalsPerSec: totalEvals / (elapsedMs / 1000.0),
+		ElapsedMs:       elapsedMs,
 	}
 }

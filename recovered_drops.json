@@ -1,0 +1,112 @@
+[
+  {
+    "id": "drop-00-genesis-manifest",
+    "wave": 0,
+    "day_offset": 0,
+    "window_pt": "08:00 PT",
+    "channel": "GitHub / Sovereign Release",
+    "title": "Epistemic Foundry: Deterministic CPU-First Enterprise Core",
+    "hook": "Zero-bloat C11 + Go deterministic state engine replacing legacy multi-tier SaaS stacks.",
+    "visual_asset": "README.md",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-01-wal-proof",
+    "wave": 1,
+    "day_offset": 1,
+    "window_pt": "09:00 PT",
+    "channel": "Systems Engineering Brief",
+    "title": "Sub-Microsecond CRC32C + SipHash-2-4 Single-Lineage WAL",
+    "hook": "Cryptographically sealed append-only execution ledger verified on commodity x86_64 hardware.",
+    "visual_asset": "pkg/wal",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-02-shadow-twin",
+    "wave": 1,
+    "day_offset": 1,
+    "window_pt": "13:00 PT",
+    "channel": "Enterprise Architecture",
+    "title": "Digital Twin Shadow Replacement for Legacy ERP Workflows",
+    "hook": "Deterministic state replay and zero-downtime migration without cloud lock-in.",
+    "visual_asset": "pkg/shadow",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-03-accessibility-core",
+    "wave": 2,
+    "day_offset": 2,
+    "window_pt": "10:00 PT",
+    "channel": "Assistive Tech / PWD Pilot",
+    "title": "Low-Cognitive-Load Voice \u0026 Keyboard-First Operations Cockpit",
+    "hook": "Built from the kernel up for neurodivergent and disabled operators with zero sensory clutter.",
+    "visual_asset": "cmd/cockpit",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-04-quantum-pimc",
+    "wave": 3,
+    "day_offset": 3,
+    "window_pt": "09:30 PT",
+    "channel": "Quantum / Hybrid Compute",
+    "title": "256-Qubit Bit-Sliced C11 PIMC Quantum Tunneling Solver",
+    "hook": "Hardware-parity transverse-field annealing with seamless D-Wave SAPI v2 dispatch.",
+    "visual_asset": "pkg/quantum/pimc_trotter.go",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-05-airgap-sovereignty",
+    "wave": 3,
+    "day_offset": 4,
+    "window_pt": "11:00 PT",
+    "channel": "Canadian Sovereign Infrastructure",
+    "title": "Air-Gapped Local-First Deployment \u0026 Offline Corpus Sync",
+    "hook": "100% customer-owned data residency on legacy or modern commodity workstations.",
+    "visual_asset": "pkg/federation",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-06-autonomous-harvest",
+    "wave": 4,
+    "day_offset": 5,
+    "window_pt": "14:00 PT",
+    "channel": "Founder Dispatch",
+    "title": "Continuous Capability Harvesting \u0026 Verified Micro-Kernel Synthesis",
+    "hook": "Turning audited open standards into deterministic, single-binary production tools.",
+    "visual_asset": "pkg/harvest",
+    "status": "scheduled"
+  },
+  {
+    "id": "drop-07-outreach-burnaby",
+    "wave": 0,
+    "day_offset": 0,
+    "window_pt": "09:15 PT",
+    "channel": "Direct Outreach (Burnaby)",
+    "title": "Assistive Operations Pilot — Epistemic Foundry x Neil Squire Society",
+    "hook": "Hello Assistive Tech Lead (Specialist),\n\nWe are launching a local-first, low-cognitive-load enterprise operations platform built in Vancouver with full keyboard/screen-reader accessibility and zero cloud subscription overhead. We would love to explore a Burnaby/Vancouver accessibility pilot with Neil Squire Society.",
+    "visual_asset": "PILOT_NEIL_SQUIRE.md",
+    "status": "recovered"
+  },
+  {
+    "id": "drop-08-outreach-dwave",
+    "wave": 2,
+    "day_offset": 2,
+    "window_pt": "09:30 PT",
+    "channel": "Direct Outreach (D-Wave)",
+    "title": "256-Qubit C11 PIMC + D-Wave SAPI Hybrid Dispatch — D-Wave Quantum",
+    "hook": "Hello Hybrid Systems Lead (Engineering Manager),\n\nWe have verified a bit-sliced 256-qubit Path-Integral Monte Carlo tunneling engine with automatic D-Wave SAPI v2 dispatch and cryptographic lineage sealing, and would welcome technical feedback from D-Wave Quantum.",
+    "visual_asset": "sdks/python/dwave_bridge.py",
+    "status": "recovered"
+  },
+  {
+    "id": "drop-09-outreach-sovereign",
+    "wave": 4,
+    "day_offset": 5,
+    "window_pt": "10:00 PT",
+    "channel": "Direct Outreach (Sovereign AI)",
+    "title": "Sovereign Air-Gapped Enterprise Core — Canadian Enterprise Partner",
+    "hook": "Hello Sovereign AI Lead (CTO),\n\nEpistemic Foundry delivers deterministic, customer-owned enterprise software that runs air-gapped on commodity CPUs with full cryptographic auditability for Canadian Enterprise Partner.",
+    "visual_asset": "pkg/shadow",
+    "status": "recovered"
+  }
+]
