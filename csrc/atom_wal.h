@@ -82,3 +82,4 @@ int64_t atom_wal_recover_segment(const char *segment_path, uint64_t *out_valid_a
 int atom_wal_open_direct(AtomWal *wal, const char *hot_path, const char *cold_dir,
                          uint64_t ring_atom_cap_pow2, uint64_t segment_max_atoms, int numa_node);
 int64_t atom_wal_drain_direct(AtomWal *wal, uint64_t min_batch_atoms);
+int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms);

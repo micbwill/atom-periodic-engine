@@ -159,3 +159,12 @@ func (e *AtomEngine) DrainAtomsDirect(minBatchAtoms uint64) (int64, error) {
 	}
 	return int64(rc), nil
 }
+
+// DrainAtomsIoUring submits up to 16 parallel 64KB O_DIRECT NVMe write SQEs in a single io_uring_enter syscall.
+func (e *AtomEngine) DrainAtomsIoUring(minBatchAtoms uint64) (int64, error) {
+	rc := C.atom_wal_drain_iouring(&e.raw, C.uint64_t(minBatchAtoms))
+	if rc < 0 {
+		return 0, fmt.Errorf("atom_wal_drain_iouring failed: errno %d", -rc)
+	}
+	return int64(rc), nil
+}

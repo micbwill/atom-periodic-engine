@@ -550,3 +550,149 @@ int64_t atom_wal_drain_direct(AtomWal *wal, uint64_t min_batch_atoms) {
     }
     return (int64_t)drained_atoms;
 }
+
+#ifdef __linux__
+#include <sys/syscall.h>
+#include <linux/io_uring.h>
+
+typedef struct {
+    int ring_fd;
+    uint32_t *sq_head;
+    uint32_t *sq_tail;
+    uint32_t *sq_mask;
+    uint32_t *sq_array;
+    struct io_uring_sqe *sqes;
+    uint32_t *cq_head;
+    uint32_t *cq_tail;
+    uint32_t *cq_mask;
+    struct io_uring_cqe *cqes;
+    int initialized;
+} RawIoUring;
+
+static RawIoUring g_uring = { .ring_fd = -1, .initialized = 0 };
+
+static int ensure_raw_iouring(void) {
+    if (g_uring.initialized) return (g_uring.ring_fd >= 0) ? 0 : -ENOSYS;
+    g_uring.initialized = 1;
+
+    struct io_uring_params p;
+    memset(&p, 0, sizeof(p));
+    int fd = (int)syscall(__NR_io_uring_setup, 64, &p);
+    if (fd < 0) return -errno;
+
+    size_t sq_sz = p.sq_off.array + p.sq_entries * sizeof(uint32_t);
+    size_t cq_sz = p.cq_off.cqes + p.cq_entries * sizeof(struct io_uring_cqe);
+    void *sq_ptr = mmap(NULL, sq_sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_SQ_RING);
+    void *cq_ptr = mmap(NULL, cq_sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_CQ_RING);
+    struct io_uring_sqe *sqes = mmap(NULL, p.sq_entries * sizeof(struct io_uring_sqe),
+                                     PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_SQES);
+
+    if (sq_ptr == MAP_FAILED || cq_ptr == MAP_FAILED || sqes == MAP_FAILED) {
+        close(fd);
+        return -ENOMEM;
+    }
+
+    g_uring.ring_fd  = fd;
+    g_uring.sq_head  = (uint32_t *)((uint8_t *)sq_ptr + p.sq_off.head);
+    g_uring.sq_tail  = (uint32_t *)((uint8_t *)sq_ptr + p.sq_off.tail);
+    g_uring.sq_mask  = (uint32_t *)((uint8_t *)sq_ptr + p.sq_off.ring_mask);
+    g_uring.sq_array = (uint32_t *)((uint8_t *)sq_ptr + p.sq_off.array);
+    g_uring.sqes     = sqes;
+    g_uring.cq_head  = (uint32_t *)((uint8_t *)cq_ptr + p.cq_off.head);
+    g_uring.cq_tail  = (uint32_t *)((uint8_t *)cq_ptr + p.cq_off.tail);
+    g_uring.cq_mask  = (uint32_t *)((uint8_t *)cq_ptr + p.cq_off.ring_mask);
+    g_uring.cqes     = (struct io_uring_cqe *)((uint8_t *)cq_ptr + p.cq_off.cqes);
+    return 0;
+}
+
+// Submits up to 16 parallel 64KB O_DIRECT NVMe write SQEs in a SINGLE io_uring_enter syscall!
+int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms) {
+    if (ensure_raw_iouring() < 0) {
+        return atom_wal_drain_direct(wal, min_batch_atoms);
+    }
+
+    uint64_t flushed = atomic_load_explicit(&wal->ctrl->flushed_idx, memory_order_relaxed);
+    uint64_t written = atomic_load_explicit(&wal->ctrl->write_idx, memory_order_acquire);
+    if (written <= flushed || (written - flushed) < min_batch_atoms) return 0;
+
+    uint64_t scan = flushed;
+    while (scan < written && (scan - flushed) < 16384) { // Up to 1 MB (16 x 64KB SQEs) per ring submission
+        Atom *a = &wal->ring_atoms[scan & wal->ring_mask];
+        uint32_t expected_epoch = (uint32_t)(scan >> wal->ring_shift) + 1U;
+        if (a->magic != ATOM_MAGIC || a->wrap_epoch != expected_epoch) break;
+        if (atomic_load_explicit(&a->crc32c, memory_order_acquire) == 0) break;
+        scan++;
+    }
+
+    uint64_t aligned_count = (scan - flushed) & ~63ULL;
+    if (aligned_count == 0) return 0;
+
+    if (wal->segment_atoms_written >= wal->ctrl->segment_max_atoms) {
+        if (open_next_cold_segment_direct(wal) < 0) return -EIO;
+    }
+
+    uint32_t latest_crc = atomic_load_explicit(
+        &wal->ring_atoms[(flushed + aligned_count - 1) & wal->ring_mask].crc32c,
+        memory_order_acquire);
+
+    // Slice aligned_count into parallel 1024-Atom (64KB) SQEs for deep NVMe queue depth
+    uint32_t submitted = 0;
+    uint64_t offset_atoms = 0;
+    uint64_t file_offset = wal->segment_atoms_written * sizeof(Atom);
+    uint64_t cap = wal->ctrl->ring_atom_cap;
+
+    uint32_t tail = *g_uring.sq_tail;
+    uint32_t mask = *g_uring.sq_mask;
+
+    while (offset_atoms < aligned_count && submitted < 16) {
+        uint64_t slot = (flushed + offset_atoms) & wal->ring_mask;
+        uint64_t chunk_atoms = aligned_count - offset_atoms;
+        if (chunk_atoms > 1024) chunk_atoms = 1024;
+        if (slot + chunk_atoms > cap) chunk_atoms = cap - slot;
+
+        uint32_t sq_idx = tail & mask;
+        struct io_uring_sqe *sqe = &g_uring.sqes[sq_idx];
+        memset(sqe, 0, sizeof(*sqe));
+        sqe->opcode = IORING_OP_WRITE;
+        sqe->fd     = wal->cold_fd;
+        sqe->off    = file_offset + (offset_atoms * sizeof(Atom));
+        sqe->addr   = (uint64_t)(uintptr_t)&wal->ring_atoms[slot];
+        sqe->len    = (uint32_t)(chunk_atoms * sizeof(Atom));
+        sqe->user_data = chunk_atoms;
+
+        g_uring.sq_array[sq_idx] = sq_idx;
+        tail++;
+        submitted++;
+        offset_atoms += chunk_atoms;
+    }
+
+    atomic_store_explicit((_Atomic uint32_t *)g_uring.sq_tail, tail, memory_order_release);
+    int ret = (int)syscall(__NR_io_uring_enter, g_uring.ring_fd, submitted, submitted, IORING_ENTER_GETEVENTS, NULL, 0);
+    if (ret < 0) return -errno;
+
+    uint64_t total_drained = 0;
+    uint32_t cq_head = *g_uring.cq_head;
+    uint32_t cq_mask = *g_uring.cq_mask;
+    for (uint32_t i = 0; i < submitted; i++) {
+        struct io_uring_cqe *cqe = &g_uring.cqes[cq_head & cq_mask];
+        if (cqe->res > 0) {
+            total_drained += (uint64_t)cqe->res / sizeof(Atom);
+        }
+        cq_head++;
+    }
+    atomic_store_explicit((_Atomic uint32_t *)g_uring.cq_head, cq_head, memory_order_release);
+
+    wal->segment_atoms_written += total_drained;
+    wal->chain_crc = latest_crc;
+    atomic_store_explicit(&wal->ctrl->flushed_idx, flushed + total_drained, memory_order_release);
+
+    if (atomic_exchange_explicit(&wal->ctrl->ring_full_futex, 0, memory_order_acq_rel) == 1) {
+        futex_wake_all(&wal->ctrl->ring_full_futex);
+    }
+    return (int64_t)total_drained;
+}
+#else
+int64_t atom_wal_drain_iouring(AtomWal *wal, uint64_t min_batch_atoms) {
+    return atom_wal_drain_direct(wal, min_batch_atoms);
+}
+#endif
