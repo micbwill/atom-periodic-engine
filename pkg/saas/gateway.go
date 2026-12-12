@@ -12,7 +12,9 @@ import (
 	"atom-periodic-engine/pkg/export"
 	"atom-periodic-engine/pkg/corridors"
 	"atom-periodic-engine/pkg/fabric"
+	"atom-periodic-engine/pkg/harvest"
 	"atom-periodic-engine/pkg/ledger"
+	"atom-periodic-engine/pkg/lineage"
 	"atom-periodic-engine/pkg/quantum"
 	"atom-periodic-engine/pkg/molecules"
 	"atom-periodic-engine/pkg/wal"
@@ -37,6 +39,7 @@ type Gateway struct {
 	K0, K1    uint64
 	Molecules *molecules.Synthesizer
 	Fabric    *fabric.SovereignFabric
+	Lineage   *lineage.SingleLineageChain
 }
 
 func mustBCFabric() *fabric.SovereignFabric {
@@ -54,6 +57,7 @@ func NewGateway(eng *wal.AtomEngine, l *ledger.Ledger, coldSeg string, k0, k1 ui
 		K1:        k1,
 		Molecules: molecules.NewSynthesizer(),
 		Fabric:    mustBCFabric(),
+		Lineage:   lineage.NewSingleLineageChain([]byte("EPISYSDB-SAAS-GENESIS"), k0, k1),
 	}
 }
 
@@ -348,6 +352,53 @@ func (g *Gateway) Handler() http.Handler {
 		rep, err := corridors.IngestCorridorStream(g.Engine, req.CorridorName, atoms, req.CurrentTSC, g.K0, g.K1)
 		if err != nil {
 			http.Error(w, `{"error":"corridor ingest failed"}`, http.StatusUnprocessableEntity)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(rep)
+	})
+
+	mux.HandleFunc("/v1/harvest/crawl", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var cfg harvest.CrawlConfig
+		if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
+			http.Error(w, `{"error":"invalid crawl config"}`, http.StatusBadRequest)
+			return
+		}
+		rep, err := harvest.CrawlAndSeal(g.Engine, g.Lineage, cfg)
+		if err != nil {
+			http.Error(w, `{"error":"crawl failed"}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(rep)
+	})
+
+	mux.HandleFunc("/v1/harvest/research", func(w http.ResponseWriter, r *http.Request) {
+		if g.authenticate(r) == nil {
+			http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			Mode  string `json:"mode"`
+			Query string `json:"query"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid research harvest request"}`, http.StatusBadRequest)
+			return
+		}
+		var rep harvest.CrawlReport
+		var err error
+		if req.Mode == "swh" {
+			rep, err = harvest.TriggerSoftwareHeritageSave(g.Engine, g.Lineage, "", req.Query)
+		} else {
+			rep, err = harvest.HarvestOpenAlexAndArxiv(g.Engine, g.Lineage, "", "", req.Query)
+		}
+		if err != nil {
+			http.Error(w, `{"error":"research harvest failed"}`, http.StatusBadGateway)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
