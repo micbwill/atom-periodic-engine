@@ -5,3 +5,15 @@ rust_core/target/
 dist/
 dist/
 .zig-cache/
+
+# Local build binaries, temporary WAL segments & media captures
+/ep
+/epistemic
+/localharvest
+/atom-saas
+/harvest_wal/
+/saas_cold/
+/personal_os_wal/
+/recovered_wal/
+/media_out/
+__pycache__/
