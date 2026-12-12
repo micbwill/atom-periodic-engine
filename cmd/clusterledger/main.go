@@ -77,6 +77,7 @@ func main() {
 	batches := totalTx / batchSize
 	start := time.Now()
 	for b := 0; b < batches; b++ {
+		for i := 0; i < batchSize; i++ { ledger.EncodeTransfer(&batch[i], uint32((b+i)%numAccounts), uint32((b+i+1)%numAccounts), 50, ledger.FlagNoOverdraft) }
 		// 1. Execute strict ACID double-entry accounting check & append to Primary C11 WAL
 		okCount := primaryLedger.ExecuteBatch(nil, batch)
 		if okCount > 0 {
