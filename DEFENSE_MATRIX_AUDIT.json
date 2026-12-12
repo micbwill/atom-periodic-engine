@@ -1,0 +1,13 @@
+{
+  "human_overrides_logged": 1,
+  "ledger_conservation_sum": 15000,
+  "ledger_tripwire_active": true,
+  "ledger_tripwire_reason": "circuit_breaker_tripped: velocity_ops_exceeded(4 \u003e 3)",
+  "lineage_head_crc32c": "0xD4507DA9",
+  "lineage_head_seq": 18,
+  "lockstep_interlocks": 27,
+  "lockstep_tick50_crc32c": "0xFC85B4FC",
+  "quantum_256q_energy": -88,
+  "quantum_256q_tunneling": 33,
+  "ttl_records_scrubbed": 1
+}
