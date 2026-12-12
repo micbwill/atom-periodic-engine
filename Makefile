@@ -41,3 +41,6 @@ compare:
 
 gpubench:
 	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/gpubench
+
+ledgerbench:
+	CGO_ENABLED=1 go run -ldflags="-s -w" ./cmd/ledgerbench
