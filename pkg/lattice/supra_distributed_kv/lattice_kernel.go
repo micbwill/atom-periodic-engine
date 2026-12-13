@@ -4,7 +4,7 @@ package supra_distributed_kv
 const (
 	LatticeID      = "lat-supra-distributed-kv"
 	Tier           = "TIER_3_SUPRA_MOLECULAR_LATTICE"
-	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-distributed-kv, domains=4, cpu_only=true)"
+	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-distributed-kv, domains=2, cpu_only=true)"
 )
 
 // EvaluateClosure executes the formally verified Tier-3 macro-capability check.

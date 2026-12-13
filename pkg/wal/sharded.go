@@ -10,12 +10,12 @@ import (
 )
 
 type ShardedEngine struct {
-	shards   []*AtomEngine
-	dirs     []string
-	hots     []string
-	uringMu  sync.Mutex
-	done     atomic.Bool
-	flushWG  sync.WaitGroup
+	shards  []*AtomEngine
+	dirs    []string
+	hots    []string
+	uringMu sync.Mutex
+	done    atomic.Bool
+	flushWG sync.WaitGroup
 }
 
 func OpenShardedEngine(baseHotDir, baseColdDir string, numShards int, ringAtomsPow2, segMaxAtoms uint64) (*ShardedEngine, error) {

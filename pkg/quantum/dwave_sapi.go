@@ -105,7 +105,27 @@ func SolveAndSealQUBO(eng *wal.AtomEngine, chain *lineage.SingleLineageChain, sa
 
 	// Deterministic local C11 PIMC hardware-parity evaluation when offline or unauthenticated
 	if res.Mode == "" {
-		energy, tunnels, _, _ := RunPIMCTrotter256Qubit(64, 50)
+		var energy int64
+		var tunnels uint64
+		if len(prob.Linear) > 256 {
+			lin := make([]int32, len(prob.Linear))
+			for idx, v := range prob.Linear {
+				lin[idx] = int32(v)
+			}
+			var coup [][3]int
+			for pair, w := range prob.Quadratic {
+				var u, v int
+				if _, err := fmt.Sscanf(pair, "%d,%d", &u, &v); err == nil {
+					coup = append(coup, [3]int{u, v, int(w)})
+				}
+			}
+			rep1024, _ := RunPIMC1024WeightedMultiCore(PIMC1024Request{
+				NumVars: len(lin), TrotterSlices: 16, Sweeps: 60, Linear: lin, Couplers: coup,
+			})
+			energy, tunnels = rep1024.BestEnergy, rep1024.TunnelingFlips
+		} else {
+			energy, tunnels, _, _ = RunPIMCTrotter256Qubit(64, 50)
+		}
 		sample := make([]int, len(prob.Linear))
 		for i := range sample {
 			if (i+int(tunnels))%2 == 0 {

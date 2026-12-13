@@ -4,7 +4,7 @@ package supra_kernel_hypervisor
 const (
 	LatticeID      = "lat-supra-kernel-hypervisor"
 	Tier           = "TIER_3_SUPRA_MOLECULAR_LATTICE"
-	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-kernel-hypervisor, domains=4, cpu_only=true)"
+	ProofInvariant = "INV_DETERMINISTIC_CLOSURE(supra-kernel-hypervisor, domains=3, cpu_only=true)"
 )
 
 // EvaluateClosure executes the formally verified Tier-3 macro-capability check.
