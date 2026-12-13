@@ -3,11 +3,11 @@ package ledger
 import (
 	"fmt"
 	"math"
+	"sync"
 )
 
-// DefenseGuard enforces formal conservation invariants and velocity circuit breakers
-// to prevent runaway algorithmic loops, integer overflows, and double-spends.
 type DefenseGuard struct {
+	mu              sync.Mutex
 	Balances        map[uint32]uint64
 	TotalSupply     uint64
 	WindowOps       uint64
@@ -36,11 +36,16 @@ func NewDefenseGuard(initial map[uint32]uint64, maxOps, maxVol uint64) *DefenseG
 }
 
 func (g *DefenseGuard) ResetWindow() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	g.WindowOps = 0
 	g.WindowVolume = 0
 }
 
 func (g *DefenseGuard) ExecuteGuardedTransfer(nonce uint64, from, to uint32, amount uint64) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
 	if g.Tripped {
 		return fmt.Errorf("circuit_breaker_open: %s", g.TripReason)
 	}
@@ -68,14 +73,12 @@ func (g *DefenseGuard) ExecuteGuardedTransfer(nonce uint64, from, to uint32, amo
 	if amount > math.MaxUint64-dstBal {
 		return fmt.Errorf("overflow_blocked: destination balance overflow")
 	}
-
 	g.Balances[from] = srcBal - amount
 	g.Balances[to] = dstBal + amount
 	g.SeenNonces[nonce] = true
 	g.WindowOps++
 	g.WindowVolume += amount
 
-	// Formal double-entry conservation invariant assertion
 	var checkSum uint64
 	for _, v := range g.Balances {
 		checkSum += v

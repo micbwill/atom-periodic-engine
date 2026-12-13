@@ -49,12 +49,18 @@ func SolveLargeFloatQUBO(req FloatQUBORequest) (FloatQUBOReport, error) {
 
 	// Find max weight to normalize cleanly into signed 15-bit integer range [-16384..+16384]
 	maxMag := 1e-9
-	for _, w := range req.Linear {
+	for i, w := range req.Linear {
+		if math.IsNaN(w) || math.IsInf(w, 0) {
+			return FloatQUBOReport{}, fmt.Errorf("subqubo: non-finite linear weight at %d", i)
+		}
 		if math.Abs(w) > maxMag {
 			maxMag = math.Abs(w)
 		}
 	}
-	for _, w := range req.Quadratic {
+	for pair, w := range req.Quadratic {
+		if math.IsNaN(w) || math.IsInf(w, 0) {
+			return FloatQUBOReport{}, fmt.Errorf("subqubo: non-finite quadratic weight at %v", pair)
+		}
 		if math.Abs(w) > maxMag {
 			maxMag = math.Abs(w)
 		}

@@ -54,6 +54,16 @@ func NewLockstepEngine(entityCount int, minBound, maxBound, maxSpeed int64) *Loc
 	}
 }
 
+func saturatingAddInt64(a, b int64) int64 {
+	if b > 0 && a > 9223372036854775807-b {
+		return 9223372036854775807
+	}
+	if b < 0 && a < -9223372036854775808-b {
+		return -9223372036854775808
+	}
+	return a + b
+}
+
 func clampInt64(v, lo, hi int64) (int64, bool) {
 	if v < lo {
 		return lo, true
@@ -77,8 +87,8 @@ func (e *LockstepEngine) Step() FrameSnapshot {
 		vy, c2 := clampInt64(ent.VelY, -e.MaxSpeed, e.MaxSpeed)
 		ent.VelX, ent.VelY = vx, vy
 
-		nx, c3 := clampInt64(ent.PosX+vx, e.MinBound, e.MaxBound)
-		ny, c4 := clampInt64(ent.PosY+vy, e.MinBound, e.MaxBound)
+		nx, c3 := clampInt64(saturatingAddInt64(ent.PosX, vx), e.MinBound, e.MaxBound)
+		ny, c4 := clampInt64(saturatingAddInt64(ent.PosY, vy), e.MinBound, e.MaxBound)
 		if c3 {
 			ent.VelX = -ent.VelX
 		}

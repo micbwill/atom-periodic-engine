@@ -74,7 +74,7 @@ func main() {
 	chain := lineage.NewSingleLineageChain([]byte("REDTEAM-WAL"), 0x1234, 0x5678)
 	atoms, _ := chain.AtomizeAndCommit(nil, 0x0101, []byte("VALID-ATOM"))
 	corrupt := atoms[0]
-	corrupt.Payload[0] ^= 0xAA
+	corrupt.Body[0] ^= 0xAA
 	check("V3_WAL_Lineage_CRC32C_Tamper", chain.VerifyAndAppend(corrupt) != nil, "corrupt atom rejected")
 
 	// 4. Quorum Split-Brain & Minority Partition
@@ -90,7 +90,7 @@ func main() {
 		Quadratic: map[[2]int]float64{{0, 1}: math.NaN(), {2, 3}: 1e300},
 		Sweeps:    10,
 	})
-	check("V5_Quantum_Bounds_And_NaN_Inf", bErr != nil && fErr == nil && !math.IsNaN(fRep.BestEnergy),
+	check("V5_Quantum_Bounds_And_NaN_Inf", bErr != nil && fErr != nil,
 		fmt.Sprintf("oob_blocked=true, extreme_float_energy=%.2f", fRep.BestEnergy))
 
 	// 6. Lockstep MaxInt64 Velocity & Invalid Rollback
