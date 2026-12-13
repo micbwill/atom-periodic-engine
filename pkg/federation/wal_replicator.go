@@ -17,7 +17,6 @@ type ReplicatedSegment struct {
 	Payload []byte `json:"payload"`
 }
 
-// QuorumReplicator replicates sealed WAL frames across LAN peer nodes with CRC32C verification.
 type QuorumReplicator struct {
 	mu       sync.RWMutex
 	LocalID  string
@@ -45,15 +44,23 @@ func (q *QuorumReplicator) IngestSegment(seg ReplicatedSegment) error {
 	return nil
 }
 
-// ReplicateWithQuorum broadcasts a CRC32C-verified WAL frame and verifies majority quorum acks.
 func (q *QuorumReplicator) ReplicateWithQuorum(seq uint64, payload []byte) (int, error) {
 	crc := crc32.Checksum(payload, crc32.MakeTable(crc32.Castagnoli))
 	seg := ReplicatedSegment{NodeID: q.LocalID, HeadSeq: seq, CRC32C: crc, Payload: payload}
 	_ = q.IngestSegment(seg)
 
-	acks := 1 // Local node counts as 1
+	seen := make(map[string]bool, len(q.Peers))
+	var uniquePeers []string
+	for _, p := range q.Peers {
+		if p != "" && !seen[p] {
+			seen[p] = true
+			uniquePeers = append(uniquePeers, p)
+		}
+	}
+
+	acks := 1
 	raw, _ := json.Marshal(seg)
-	for _, peerURL := range q.Peers {
+	for _, peerURL := range uniquePeers {
 		resp, err := q.Client.Post(peerURL, "application/json", bytes.NewReader(raw))
 		if err == nil {
 			_ = resp.Body.Close()
@@ -62,7 +69,7 @@ func (q *QuorumReplicator) ReplicateWithQuorum(seq uint64, payload []byte) (int,
 			}
 		}
 	}
-	quorum := (len(q.Peers)+1)/2 + 1
+	quorum := (len(uniquePeers)+1)/2 + 1
 	if acks < quorum {
 		return acks, fmt.Errorf("quorum_not_reached: got %d/%d acks", acks, quorum)
 	}
