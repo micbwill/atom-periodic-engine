@@ -32,3 +32,12 @@
 16. **Green / Low-Carbon Compute Efficiency Principal (ESG / Municipal IT):** Delivers `74.62M` evals/s on a 35W office workstation, eliminating 700W GPU power and cooling overhead.
 17. **Sovereign Defence & Dual-Use Systems Architect (Canadian IDEaS / Maritime):** Air-gapped, U.S. CLOUD Act-free telemetry core backed by `50/50` race-checked adversarial certification.
 18. **Fractional Systems CTO & Cloud-Cost Reduction Principal (Vancouver / Seattle Startups):** Replaces bloated Python/container microservices with single-binary Go/C11 cores (`823x` lower memory footprint).
+
+## 6. Sovereignty, Civic & Institutional Personas (19–25)
+19. **Indigenous Data Sovereignty & OCAP® Steward (BC First Nations / Land & Health Trusts):** Physical on-premise WAL storage + `ML-KEM-768` post-quantum keys ensuring complete community ownership and zero U.S. CLOUD Act exposure.
+20. **Municipal Transit & Smart-Corridor Optimization Lead (Metro Vancouver / TransLink):** Local `16,384Q` `float64` QUBO routing (`SolveLargeFloatQUBO`) + `Q16.16` safety clamps for edge traffic and shuttle dispatch.
+21. **Clean-Tech & Carbon-Credit Verification Auditor (BC Forestry / Industrial ESG):** Double-entry conservation laws (`DefenseGuard`) + immutable `CRC32C` sensor lineage preventing credit double-counting.
+22. **Academic & National Lab Reproducibility Engineer (UBC / SFU / TRIUMF):** Bit-exact multi-core seed determinism (`V9_01`) and reproducible `SHA256SUMS` release bundles for verifiable computational science.
+23. **Industrial Robotics & Warehouse Swarm Coordinator (Vancouver / Seattle Robotics):** `136,612` ticks/s deterministic lockstep physics (`7.32 µs`) + zero-config UDP multicast peer discovery over local LAN.
+24. **Fintech Sidecar Compliance & FINTRAC Guardrail Architect (Canadian Credit Unions / Rails):** `4.68 µs` (`0 allocs/op`) velocity circuit breaker sitting in front of existing payment rails with audited human overrides.
+25. **Air-Gapped Cold-Storage & Continuity Vault Specialist (Critical Infrastructure / Archival):** Self-contained `70 MB` static binary suite (`v23.0.0`) with `ML-KEM-768` encryption and cold-SSD snapshot verification.
