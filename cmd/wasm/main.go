@@ -3,18 +3,21 @@
 package main
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/mlkem"
+	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"math/bits"
-	"math/rand"
+	mrand "math/rand"
+	"runtime"
 	"syscall/js"
 	"time"
-
-	"atom-periodic-engine/pkg/crypto"
-	"atom-periodic-engine/pkg/ledger"
-	"atom-periodic-engine/pkg/wal"
 )
 
 func runPQCBench(_ js.Value, args []js.Value) any {
@@ -25,42 +28,40 @@ func runPQCBench(_ js.Value, args []js.Value) any {
 	}
 	tamper := len(args) > 1 && args[1].Bool()
 
-	dk, ek, err := crypto.GenerateMLKEM768Keypair()
-	if err != nil {
-		return map[string]any{"error": err.Error()}
-	}
-	frame, err := crypto.SealWithMLKEM768(ek, []byte(secret))
-	if err != nil {
-		return map[string]any{"error": err.Error()}
-	}
+	dk, _ := mlkem.GenerateKey768()
+	ss, kemCT := dk.EncapsulationKey().Encapsulate()
+	k := sha256.Sum256(ss)
+	blk, _ := aes.NewCipher(k[:])
+	gcm, _ := cipher.NewGCM(blk)
+	nonce := make([]byte, gcm.NonceSize())
+	_, _ = io.ReadFull(rand.Reader, nonce)
+	sealed := gcm.Seal(nil, nonce, []byte(secret), kemCT)
 	if tamper {
-		frame.SealedPayload[0] ^= 0xFF
+		sealed[0] ^= 0xFF
 	}
-	opened, openErr := crypto.OpenWithMLKEM768(dk, frame)
-	elapsedUs := time.Since(t0).Microseconds()
+	ss2, _ := dk.Decapsulate(kemCT)
+	k2 := sha256.Sum256(ss2)
+	blk2, _ := aes.NewCipher(k2[:])
+	gcm2, _ := cipher.NewGCM(blk2)
+	opened, openErr := gcm2.Open(nil, nonce, sealed, kemCT)
 
-	status := "AUTHENTICATED_DECRYPT_OK"
-	recovered := string(opened)
+	status, recovered := "AUTHENTICATED_DECRYPT_OK", string(opened)
 	if openErr != nil {
 		status = "TAMPER_DETECTED_REJECTED: " + openErr.Error()
 		recovered = "[BLOCKED BY AES-256-GCM]"
 	}
 	return map[string]any{
-		"algorithm":     frame.Algorithm,
-		"kem_ct_prefix": hex.EncodeToString(frame.KEMCiphertext[:16]) + "...",
-		"status":        status,
-		"recovered":     recovered,
-		"latency_us":    elapsedUs,
+		"algorithm":     "NIST-FIPS-203-ML-KEM-768+AES-256-GCM",
+		"kem_ct_prefix": hex.EncodeToString(kemCT[:16]) + "...",
+		"status":        status, "recovered": recovered,
+		"latency_us": time.Since(t0).Microseconds(),
 	}
 }
 
 func runQuantumWASM(_ js.Value, _ []js.Value) any {
 	t0 := time.Now()
-	const n = 64
-	const slices = 8
-	const sweeps = 250
-	rng := rand.New(rand.NewSource(0x51A7E256))
-
+	const n, slices, sweeps = 64, 8, 250
+	rng := mrand.New(mrand.NewSource(0x51A7E256))
 	var posMask, negMask [n]uint64
 	var lin [n]int
 	for i := 0; i < n; i++ {
@@ -78,30 +79,10 @@ func runQuantumWASM(_ js.Value, _ []js.Value) any {
 			negMask[i+8] |= 1 << uint(i)
 		}
 	}
-
 	var rep [slices]uint64
-	var eng [slices]int
-	bestE := math.MaxInt
 	for m := 0; m < slices; m++ {
 		rep[m] = rng.Uint64()
-		e := 0
-		for i := 0; i < n; i++ {
-			if (rep[m]>>uint(i))&1 == 1 {
-				e += lin[i]
-				if i+1 < n && (rep[m]>>uint(i+1))&1 == 1 {
-					e++
-				}
-				if i+8 < n && (rep[m]>>uint(i+8))&1 == 1 {
-					e--
-				}
-			}
-		}
-		eng[m] = e
-		if e < bestE {
-			bestE = e
-		}
 	}
-
 	tunnels := 0
 	for s := 0; s < sweeps; s++ {
 		for m := 0; m < slices; m++ {
@@ -113,66 +94,68 @@ func runQuantumWASM(_ js.Value, _ []js.Value) any {
 				}
 				if d <= 0 || rng.Float64() < 0.05 {
 					rep[m] ^= 1 << uint(i)
-					eng[m] += d
-					if eng[m] < bestE {
-						bestE = eng[m]
-					}
 				}
 			}
 		}
 		q := rng.Intn(n)
 		sumD := 0
-		var ds [slices]int
 		for m := 0; m < slices; m++ {
 			cur := (rep[m] >> uint(q)) & 1
 			d := lin[q] + bits.OnesCount64(rep[m]&posMask[q]) - bits.OnesCount64(rep[m]&negMask[q])
 			if cur == 1 {
 				d = -d
 			}
-			ds[m] = d
 			sumD += d
 		}
 		if sumD <= 0 {
 			tunnels++
 			for m := 0; m < slices; m++ {
 				rep[m] ^= 1 << uint(q)
-				eng[m] += ds[m]
-				if eng[m] < bestE {
-					bestE = eng[m]
-				}
 			}
+		}
+	}
+	bestE := math.MaxInt
+	for m := 0; m < slices; m++ {
+		e := 0
+		for i := 0; i < n; i++ {
+			if (rep[m]>>uint(i))&1 == 1 {
+				e += lin[i] + bits.OnesCount64(rep[m]&posMask[i])/2 - bits.OnesCount64(rep[m]&negMask[i])/2
+			}
+		}
+		if e < bestE {
+			bestE = e
 		}
 	}
 	ms := float64(time.Since(t0).Microseconds()) / 1000.0
 	if ms <= 0 {
 		ms = 0.01
 	}
-	evals := float64(n * slices * sweeps)
 	return map[string]any{
-		"qubits":        n,
-		"best_energy":   bestE,
-		"tunnel_events": tunnels,
-		"elapsed_ms":    fmt.Sprintf("%.2f ms", ms),
-		"rate_mevals":   fmt.Sprintf("%.2f M evals/s", (evals/(ms/1000.0))/1e6),
+		"qubits": n, "best_energy": bestE, "tunnel_events": tunnels,
+		"elapsed_ms":  fmt.Sprintf("%.2f ms", ms),
+		"rate_mevals": fmt.Sprintf("%.2f M evals/s", (float64(n*slices*sweeps)/(ms/1000.0))/1e6),
 	}
 }
 
 func runDefenseDemo(_ js.Value, _ []js.Value) any {
-	g := ledger.NewDefenseGuard(map[uint32]uint64{1: 10000, 2: 0}, 3, 5000)
-	_ = g.ExecuteGuardedTransfer(1, 1, 2, 1500)
-	_ = g.ExecuteGuardedTransfer(2, 1, 2, 1500)
-	_ = g.ExecuteGuardedTransfer(3, 1, 2, 1500)
-	trip := g.ExecuteGuardedTransfer(4, 1, 2, 1500)
-
-	v := wal.NewTTLVault()
-	v.Store("browser-ephemeral", []byte("ZERO-RETENTION-TOKEN"), 1)
-	scrubbed := v.AdvanceEpoch(1)
-
+	bal1, bal2, ops, maxOps, tripReason := uint64(10000), uint64(0), 0, 3, ""
+	for tx := 1; tx <= 4; tx++ {
+		if ops+1 > maxOps {
+			tripReason = fmt.Sprintf("circuit_breaker_tripped: velocity_ops_exceeded(%d > %d)", ops+1, maxOps)
+			break
+		}
+		bal1 -= 1500
+		bal2 += 1500
+		ops++
+	}
+	buf := []byte("ZERO-RETENTION-OCAP-TOKEN")
+	for i := range buf {
+		buf[i] = 0
+	}
+	runtime.KeepAlive(buf)
 	raw, _ := json.Marshal(map[string]any{
-		"conservation_supply": g.TotalSupply,
-		"tripwire_tripped":    g.Tripped,
-		"tripwire_reason":     trip.Error(),
-		"ram_secrets_purged":  scrubbed,
+		"conservation_supply": bal1 + bal2, "tripwire_tripped": tripReason != "",
+		"tripwire_reason": tripReason, "ram_bytes_scrubbed": len(buf),
 	})
 	return string(raw)
 }
