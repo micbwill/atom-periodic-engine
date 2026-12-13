@@ -1,0 +1,17 @@
+# Unified Multi-Persona Execution Playbook (`v23.0.0-production-certified`)
+**Repository:** `https://github.com` | **Base:** East Vancouver, BC
+
+## 1. Master Executive Bio (GitHub / LinkedIn / Advisory)
+> Principal Systems Architect building deterministic, CPU-first, post-quantum infrastructure (`C11` + `Go 1.27`). Creator of `atom-periodic-engine` (`v23.0.0-production-certified`): a zero-dependency, air-gapped systems core delivering `74.62M` AVX2 quantum-inspired spin evaluations/sec, native NIST FIPS 203 `ML-KEM-768` post-quantum encryption, sub-5µs `0-alloc` deterministic clearing, and `50/50` race-checked adversarial invariants on a single 35W workstation.
+
+## 2. How Each Persona Drives a Specific Commercial Wedge
+1. **Systems & Performance Persona (Core Credibility):** `277.1x` faster than pure Go (`15.56 ms` 256Q PIMC), `31.3x` faster than NumPy (`823x` less RAM), `51–70 MB` stripped air-gapped binary suite.
+2. **Quantum-Hybrid Persona (Burnaby / D-Wave Ecosystem):** Local `1,024Q` AVX2 weighted solver + `16,384Q` `float64` Sub-QUBO decomposer with seamless `D-Wave SAPI v2` dispatch and cryptographic WAL fallback.
+3. **Sovereign & PQC Persona (Canadian Public Sector & OCAP®):** 100% on-premise Canadian data residency, zero U.S. CLOUD Act exposure, `ML-KEM-768` wire security, and physical zero-TTL RAM scrubbing.
+4. **Accessibility & Human-Centered Persona (Neil Squire / Assistive Tech):** Low-cognitive-load local control surface (`epistemic-app`) with hardware-style safety clamps and audited human escape-hatch overrides.
+5. **Red-Team & Assurance Persona (NRC IRAP / Enterprise Audit):** `50/50` `-race` verified chaos vectors (`REDTEAM_V18_V23_CERTIFICATION.json`) proving conservation laws, replay determinism, and tamper rejection.
+
+## 3. Ready-to-Send Channel Templates
+- **Assistive-Tech Pilot (Burnaby/Vancouver):** *"Hi [Name] — I'm a systems engineer in East Vancouver who built an offline, zero-bloat local operations cockpit designed specifically for low cognitive load and deterministic human-override safety on low-power PCs. Would you be open to a 10-minute look at our local demo to see if it could support any of your assistive-tech workflows?"*
+- **Quantum-Hybrid Technical Note (Burnaby):** *"Hi [Name] — I benchmarked a zero-dependency C11/AVX2 bit-sliced PIMC fallback solver (`74.62M` weighted spin evals/s on a 35W i7-7700T) paired with D-Wave SAPI v2 dispatch and CRC32C WAL lineage sealing (`https://github.com`). Would love any technical feedback from your hybrid-solver team."*
+- **Sovereign / OCAP® Data Infrastructure:** *"Hi [Name] — We built an air-gapped, single-binary audit and storage core in Vancouver with native NIST ML-KEM-768 post-quantum encryption, zero-retention RAM TTL scrubbing, and zero U.S. cloud dependencies. Happy to share our reproducible benchmark and red-team certification package."*
