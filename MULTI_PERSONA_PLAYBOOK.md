@@ -70,3 +70,13 @@
 46. **High-Frequency Simulation & Digital-Twin Edge Architect (Clean-Tech / Industrial):** `136,612` ticks/s (`7.32 µs`) bit-exact integer replay for rapid edge what-if modeling.
 47. **Sovereign Academic & Indigenous Research Repository Architect (UBC / SFU / OCAP®):** Community-hosted bare-metal storage with `ML-KEM-768` encryption and RAM TTL auto-scrubbing.
 48. **Low-Power Edge AI & Deterministic Guardrail Consultant (BC SMEs / Integrators):** Hardware-bounded velocity tripwires and low-clutter SSE monitoring (`:7777`) on 35W workstations.
+
+## 10. Aviation, Rail, Actuarial & Appliance OEM Personas (49–56)
+49. **Airport Ground-Ops & Gate-Turnaround Optimizer (YVR / Regional Aviation):** Local `16,384Q` `float64` Sub-QUBO dispatch (`SolveLargeFloatQUBO`) with `Q16.16` safety bounds for ramp operations.
+50. **Rail & Intermodal Freight Corridor Scheduler (CN / CPKC / BC Terminals):** `74.62M` evals/s AVX2 optimization + immutable `CRC32C` dispatch logs for offline corridor scheduling.
+51. **Actuarial & Catastrophe-Risk Monte Carlo Engineer (Cascadia Seismic / Insurance):** `136,612` ticks/s bit-exact integer simulation (`V9_01` seed determinism) for auditable risk modeling.
+52. **Subsea Cable & Coastal Landing-Station Security Architect (Pacific Telecom):** Native `NIST FIPS 203 ML-KEM-768` (`164.51 µs`) + `352.54 µs` quorum replication securing coastal fiber stations.
+53. **Heavy Crane & Port-Equipment Anti-Collision Interlock Engineer (Port / Shipyards):** `7.32 µs` deterministic boundary clamping (`LockstepEngine`) preventing physical over-travel.
+54. **Charitable Foundation & Public-Grant Escrow Auditor (Vancouver Foundations):** `4.68 µs` (`0 allocs/op`) conservation-enforced milestone clearing with tamper-proof lineage receipts.
+55. **Sovereign Local-LLM & RAG Privacy Sidecar Architect (Local AI Privacy):** Physical RAM zeroing (`TTLVault`) + `ML-KEM-768` framing protecting local model prompts and embeddings.
+56. **Embedded Linux & Unikernel Appliance OEM Principal (Industrial Hardware):** Self-contained `70 MB` stripped static binary suite (`v23.0.0`) with zero external runtime dependencies.
