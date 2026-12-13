@@ -50,3 +50,13 @@
 30. **Escrow, Royalty & Multi-Party Clearing Engine Architect (Media / B2B Holdbacks):** `4.68 µs` (`0 allocs/op`) double-entry conservation guard preventing replay or velocity drains.
 31. **Voice-First & Neurodivergent Developer Tooling Creator (Low-Cognitive-Load UX):** Distraction-free local SSE control surface (`:7777`) built for single-focus execution.
 32. **Sovereign Indie Infrastructure & "Anti-Bloat" Evangelist (Open-Source / Self-Hosted):** Proving a single 35W workstation (`277x` vs Go, `823x` less RAM than NumPy) can outperform bloated cloud stacks.
+
+## 8. Hydro, Maritime, Digital Trust & Modernization Personas (33–40)
+33. **Maritime & Coastal Vessel Autonomy Architect (BC Coastal / Harbor Ops):** Offline UDP multicast peer discovery + `352.54 µs` WAL quorum keeping marine telemetry synced without satellite connectivity.
+34. **Hydro-Electric & Substation Relay Protection Engineer (BC Hydro / Grid Protection):** `7.32 µs` (`136,612` ticks/s) deterministic lockstep control with hard physical boundary clamps.
+35. **Verifiable Credential & Digital Trust Architect (BC Gov Digital Trust / Privacy):** `ML-KEM-768` post-quantum framing + `TTLVault` RAM scrubbing for zero-retention identity verification.
+36. **Legacy Mainframe-to-Go Modernization Principal (Canadian Financial / Registries):** `4.68 µs` (`0 allocs/op`) exact integer conservation engine replacing rigid legacy batch systems.
+37. **Private 5G & Edge Spectrum Slice Optimizer (Vancouver Telecom / Industrial 5G):** Local `16,384Q` `float64` Sub-QUBO solver (`SolveLargeFloatQUBO`) for real-time radio resource allocation.
+38. **Fraser Valley Ag-Tech & Greenhouse Edge Controller (BC Controlled-Environment Ag):** 35W offline deterministic controller with hardware-style safety limits preventing actuator runaway.
+39. **AI Training-Data & Model-Checkpoint Provenance Auditor (Enterprise AI / IP):** Immutable `CRC32C` + `SipHash-2-4` chain-of-custody proving dataset-to-checkpoint lineage locally.
+40. **Bare-Metal Systems & "Zero-Bloat" Engineering Mentor (BCIT / UBC / SFU):** Open-source `v23.0.0` reference architecture demonstrating `C11`, `AVX2`, `ML-KEM-768`, and `-race` verification.
