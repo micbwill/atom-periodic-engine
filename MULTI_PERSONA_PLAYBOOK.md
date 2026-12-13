@@ -23,3 +23,12 @@
 9. **Disconnected Edge & Tactical Mesh Architect (`LANDiscovery` + `QuorumReplicator`):** Zero-config UDP multicast peer discovery + `ML-KEM-768` 3-node LAN WAL quorum (`352.54 µs`) for marine, forestry, and field operations.
 10. **Autonomous R&D & Formal Code-Synthesis Principal (`pkg/lattice` + `pkg/constellation`):** Continuous arXiv/GitHub frontier harvester (`61,103+` atoms) + formal invariant-gated (`INV_DETERMINISTIC_CLOSURE`) Go package synthesis.
 11. **Canadian Deep-Tech Grant & SR&ED Principal (`NRC IRAP` / `CRA SR&ED`):** Contemporaneous C11/AVX2 benchmark receipts, `ML-KEM-768` PQC engineering logs, and `50/50` `-race` certification artifacts for non-dilutive R&D recovery.
+
+## 5. Vertical & BC Regional Personas (12–18)
+12. **Port & Supply-Chain Logistics Optimizer (Port of Vancouver / Drayage):** `16,384Q` `float64` Sub-QUBO solver (`SolveLargeFloatQUBO`) for berth, crane, and fleet scheduling with air-gapped manifest privacy.
+13. **Clinical Privacy & Zero-Retention Health Data Architect (BC Health / PIPA):** Hardware RAM zeroing (`TTLVault`) + `ML-KEM-768` encrypted audit trails ensuring patient tokens never linger past TTL expiry.
+14. **Wildfire & Emergency Response Mesh Architect (BC Field Ops):** Self-forming UDP multicast LAN quorum (`352.54 µs`) running offline on ruggedized laptops when cellular/cloud networks fail.
+15. **Digital Forensics & Tamper-Evident eDiscovery Engineer (Legal / Compliance):** Immutable `CRC32C` + `SipHash-2-4` chain-of-custody ledger (`SingleLineageChain`) rejecting any backdated or bit-flipped record.
+16. **Green / Low-Carbon Compute Efficiency Principal (ESG / Municipal IT):** Delivers `74.62M` evals/s on a 35W office workstation, eliminating 700W GPU power and cooling overhead.
+17. **Sovereign Defence & Dual-Use Systems Architect (Canadian IDEaS / Maritime):** Air-gapped, U.S. CLOUD Act-free telemetry core backed by `50/50` race-checked adversarial certification.
+18. **Fractional Systems CTO & Cloud-Cost Reduction Principal (Vancouver / Seattle Startups):** Replaces bloated Python/container microservices with single-binary Go/C11 cores (`823x` lower memory footprint).
