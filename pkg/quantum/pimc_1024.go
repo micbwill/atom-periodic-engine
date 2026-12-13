@@ -1,6 +1,7 @@
 package quantum
 
 /*
+#cgo CFLAGS: -O3 -mavx2
 #cgo LDFLAGS: -lm
 #include <stdint.h>
 #include <stdlib.h>
