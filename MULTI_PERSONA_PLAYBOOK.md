@@ -41,3 +41,12 @@
 23. **Industrial Robotics & Warehouse Swarm Coordinator (Vancouver / Seattle Robotics):** `136,612` ticks/s deterministic lockstep physics (`7.32 µs`) + zero-config UDP multicast peer discovery over local LAN.
 24. **Fintech Sidecar Compliance & FINTRAC Guardrail Architect (Canadian Credit Unions / Rails):** `4.68 µs` (`0 allocs/op`) velocity circuit breaker sitting in front of existing payment rails with audited human overrides.
 25. **Air-Gapped Cold-Storage & Continuity Vault Specialist (Critical Infrastructure / Archival):** Self-contained `70 MB` static binary suite (`v23.0.0`) with `ML-KEM-768` encryption and cold-SSD snapshot verification.
+
+## 7. Media, Aerospace, Resource & Indie Personas (26–32)
+26. **Film, VFX & Media Provenance Architect (Vancouver Studios):** Frame-accurate `CRC32C` chain-of-custody + `ML-KEM-768` bulk asset encryption protecting pre-release studio builds locally.
+27. **Mining, Forestry & Remote Resource Telemetry Engineer (BC Resource Ops):** Store-and-forward `352.54 µs` WAL quorum replication over intermittent radio/satellite links.
+28. **Drone Corridor & Low-Altitude Airspace Safety Architect (UAV / Medical Delivery):** `Q16.16` hardware-style boundary clamps (`LockstepEngine`) + `16,384Q` `float64` corridor routing.
+29. **Satellite & LEO Mesh Edge-Compute Engineer (Orbital / High-Latency Links):** Ultra-compact `64`-byte `CRC32C` bit-rot detection and `ML-KEM-768` encryption inside a 35W thermal envelope.
+30. **Escrow, Royalty & Multi-Party Clearing Engine Architect (Media / B2B Holdbacks):** `4.68 µs` (`0 allocs/op`) double-entry conservation guard preventing replay or velocity drains.
+31. **Voice-First & Neurodivergent Developer Tooling Creator (Low-Cognitive-Load UX):** Distraction-free local SSE control surface (`:7777`) built for single-focus execution.
+32. **Sovereign Indie Infrastructure & "Anti-Bloat" Evangelist (Open-Source / Self-Hosted):** Proving a single 35W workstation (`277x` vs Go, `823x` less RAM than NumPy) can outperform bloated cloud stacks.
