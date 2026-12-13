@@ -3,6 +3,7 @@ package wal
 import (
 	"fmt"
 	"runtime"
+	"sync"
 )
 
 type EphemeralRecord struct {
@@ -14,9 +15,8 @@ type EphemeralRecord struct {
 	OverrideBy string
 }
 
-// TTLVault enforces zero-retention cryptographic memory scrubbing on expiry
-// while providing an auditable human escape-hatch override against lockouts.
 type TTLVault struct {
+	mu           sync.Mutex
 	CurrentEpoch uint64
 	Records      map[string]*EphemeralRecord
 	PurgeCount   uint64
@@ -28,6 +28,8 @@ func NewTTLVault() *TTLVault {
 }
 
 func (v *TTLVault) Store(key string, secret []byte, ttlEpochs uint64) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
 	cp := make([]byte, len(secret))
 	copy(cp, secret)
 	v.Records[key] = &EphemeralRecord{
@@ -37,8 +39,9 @@ func (v *TTLVault) Store(key string, secret []byte, ttlEpochs uint64) {
 	}
 }
 
-// AdvanceEpoch scrubs expired payloads directly in RAM (zero-retention guarantee).
 func (v *TTLVault) AdvanceEpoch(delta uint64) uint64 {
+	v.mu.Lock()
+	defer v.mu.Unlock()
 	v.CurrentEpoch += delta
 	var scrubbed uint64
 	for _, rec := range v.Records {
@@ -56,8 +59,9 @@ func (v *TTLVault) AdvanceEpoch(delta uint64) uint64 {
 	return scrubbed
 }
 
-// ApplyHumanOverride prevents automated policy lockout by granting an audited operator bypass.
 func (v *TTLVault) ApplyHumanOverride(key, operatorID, reason string) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
 	if operatorID == "" || reason == "" {
 		return fmt.Errorf("human_override: operatorID and reason required")
 	}

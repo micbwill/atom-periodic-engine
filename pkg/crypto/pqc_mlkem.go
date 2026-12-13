@@ -72,5 +72,8 @@ func OpenWithMLKEM768(dk *mlkem.DecapsulationKey768, frame PQCEncryptedFrame) ([
 	if err != nil {
 		return nil, err
 	}
+	if len(frame.Nonce) != gcm.NonceSize() {
+		return nil, fmt.Errorf("mlkem768: invalid nonce length %d", len(frame.Nonce))
+	}
 	return gcm.Open(nil, frame.Nonce, frame.SealedPayload, frame.KEMCiphertext)
 }
