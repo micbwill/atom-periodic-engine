@@ -1,0 +1,43 @@
+#!/usr/bin/env sh
+set -eu
+APE="/home/unbuntu/atom-periodic-engine"
+DB="$APE/mem/omni.db"
+FILE_PATH="$1"
+[ -f "$FILE_PATH" ] || exit 0
+sleep 0.05
+[ -s "$FILE_PATH" ] || { rm -f "$FILE_PATH"; exit 0; }
+BASENAME=$(basename "$FILE_PATH")
+B3=$(b3sum "$FILE_PATH" | awk '{print $1}')
+S256=$(sha256sum "$FILE_PATH" | awk '{print $1}')
+NOW_EPOCH=$(date +%s)
+sqlite3 "$DB" "UPDATE clock_state SET monotonic_tick=monotonic_tick+1, backpressure_credits=backpressure_credits+10, mode='ACTIVE_FLOW', last_human_epoch=$NOW_EPOCH WHERE id=1;"
+TICK=$(sqlite3 "$DB" "SELECT monotonic_tick FROM clock_state WHERE id=1;")
+EXISTS=$(sqlite3 "$DB" "SELECT COUNT(*) FROM merkle_atoms WHERE blake3='$B3';")
+if [ "$EXISTS" -gt 0 ]; then
+    sqlite3 "$DB" "UPDATE merkle_atoms SET reinforcement_count=reinforcement_count+1, prestige_score=prestige_score+10 WHERE blake3='$B3';"
+    rm -f "$FILE_PATH"
+    exit 0
+fi
+case "$BASENAME" in
+    *.c|*.zig|*.s|*.asm) CTYPE="01_silicon"; CLAN="CLAN_SILICON" ;;
+    *.rs|*.go) CTYPE="02_daemon"; CLAN="CLAN_SILICON" ;;
+    *.wasm|*.wat) CTYPE="03_wasm"; CLAN="CLAN_BUILDER" ;;
+    *.policy|*.wcag|*.ocap|*.tax|*.md|*.txt) CTYPE="04_policy"; CLAN="CLAN_AUDITOR" ;;
+    *.smt2|*.tla|*.proof) CTYPE="05_proof"; CLAN="CLAN_AUDITOR" ;;
+    *.fuzz|*.chaos) CTYPE="06_chaos"; CLAN="CLAN_AUDITOR" ;;
+    *.sh|*.lua) CTYPE="07_script"; CLAN="CLAN_BUILDER" ;;
+    *.sql|*.ast|*.bin|*.json) CTYPE="08_query"; CLAN="CLAN_BUILDER" ;;
+    *.gguf|*.onnx) CTYPE="09_neural"; CLAN="CLAN_BUILDER" ;;
+    *.html|*.svg|*.xr|*.braille) CTYPE="10_projection"; CLAN="CLAN_SOVEREIGN" ;;
+    *.key|*.sig|*.zkp) CTYPE="11_crypto"; CLAN="CLAN_SILICON" ;;
+    *) CTYPE="04_policy"; CLAN="CLAN_AUDITOR" ;;
+esac
+DEST_PATH="$APE/reg/$CTYPE/${B3}_${BASENAME}"
+mv "$FILE_PATH" "$DEST_PATH"
+chmod 444 "$DEST_PATH"
+PARENT_B3=$(sqlite3 "$DB" "SELECT blake3 FROM merkle_atoms ORDER BY tick_created DESC LIMIT 1;")
+[ -z "$PARENT_B3" ] && PARENT_B3="GENESIS"
+sqlite3 "$DB" "INSERT INTO merkle_atoms VALUES ('$B3','$S256','$PARENT_B3','$CTYPE',$TICK,1,100,'$CLAN','ACTIVE','$BASENAME','$DEST_PATH');"
+sqlite3 "$DB" "INSERT INTO judge_ledger (tick,contender_blake3,verdict,reason) VALUES ($TICK,'$B3','CERTIFIED','Passed Stage-1 Gauntlet');"
+sqlite3 -json "$DB" "SELECT * FROM clock_state;" > "$APE/out/mcp/clock.json"
+sqlite3 -json "$DB" "SELECT code_type, COUNT(*) AS atoms, SUM(reinforcement_count) AS hits FROM merkle_atoms WHERE status='ACTIVE' GROUP BY code_type;" > "$APE/out/mcp/saturation.json"

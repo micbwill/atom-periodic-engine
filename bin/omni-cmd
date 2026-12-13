@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+set -eu
+APE="/home/unbuntu/atom-periodic-engine"
+DB="$APE/mem/omni.db"
+case "${1:-status}" in
+    status)
+        sqlite3 -header -column "$DB" "SELECT monotonic_tick AS Tick, backpressure_credits AS Backpressure, mode AS Mode FROM clock_state;"
+        printf "\n=== 12 EXTREME PERSONALITY SUB-AGENTS (REASONING RING) ===\n"
+        sqlite3 -header -column "$DB" "SELECT agent_id AS Agent, clan_id AS Clan, polarity AS Polarity, elo_rating AS Elo, survivals AS Wins FROM agents ORDER BY elo_rating DESC;"
+        printf "\n=== EXECUTABLE SKILLS REGISTRY ===\n"
+        sqlite3 -header -column "$DB" "SELECT skill_id AS Skill, code_type AS Type, gauntlet_passes AS Gauntlet_Passes, status AS Status FROM skills;"
+        printf "\n=== DOMAIN SATURATION (11 CODE TYPES) ===\n"
+        sqlite3 -header -column "$DB" "SELECT code_type AS Code_Type, COUNT(*) AS Atoms, SUM(reinforcement_count) AS Hits FROM merkle_atoms WHERE status='ACTIVE' GROUP BY code_type;" ;;
+    compete)
+        "$APE/bin/omni-ring"
+        sqlite3 -header -column "$DB" "SELECT event_id AS Match, tick AS Tick, verdict AS Judge_Verdict, reason AS Reason FROM judge_ledger ORDER BY event_id DESC LIMIT 5;" ;;
+    ingest)
+        cp "$2" "$APE/in/" && sleep 0.2 && printf "[OMNI-CMD] Ingested %s into %s\n" "$2" "$APE" ;;
+    truth)
+        sqlite3 -header -column "$DB" "SELECT substr(blake3,1,12) AS BLAKE3, code_type AS Type, tick_created AS Tick, source_name AS Source FROM merkle_atoms WHERE status='ACTIVE' ORDER BY tick_created DESC LIMIT 20;" ;;
+esac

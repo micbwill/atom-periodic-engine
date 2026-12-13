@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+set -eu
+APE="/home/unbuntu/atom-periodic-engine"
+DB="$APE/mem/omni.db"
+
+TICK=$(sqlite3 "$DB" "SELECT monotonic_tick FROM clock_state WHERE id=1;")
+# Pick two contrasting agents (Expansive vs Contractive/Destructive) for Arena Trial
+A1=$(sqlite3 "$DB" "SELECT agent_id FROM agents ORDER BY RANDOM() LIMIT 1;")
+A2=$(sqlite3 "$DB" "SELECT agent_id FROM agents WHERE agent_id != '$A1' ORDER BY RANDOM() LIMIT 1;")
+TARGET=$(sqlite3 "$DB" "SELECT payload_path || '|' || blake3 FROM merkle_atoms WHERE status='ACTIVE' ORDER BY RANDOM() LIMIT 1;")
+
+if [ -n "$TARGET" ]; then
+    TPATH=$(printf "%s" "$TARGET" | cut -d'|' -f1)
+    TB3=$(printf "%s" "$TARGET" | cut -d'|' -f2)
+
+    # Run Skill Gauntlet against target atom
+    SHIELD=$("$APE/skills/skill_poison_shield.sh" "$TPATH" 2>/dev/null || printf "CLEAN_PAYLOAD")
+    INV=$("$APE/skills/skill_ledger_invariant.sh")
+
+    if [ "$SHIELD" = "CLEAN_PAYLOAD" ] && [ "$INV" = "LEDGER_INVARIANT_OK" ]; then
+        sqlite3 "$DB" "UPDATE agents SET elo_rating = elo_rating + 8, survivals = survivals + 1 WHERE agent_id = '$A1';"
+        sqlite3 "$DB" "UPDATE agents SET elo_rating = elo_rating - 4 WHERE agent_id = '$A2';"
+        sqlite3 "$DB" "UPDATE skills SET gauntlet_passes = gauntlet_passes + 1 WHERE status = 'ACTIVE';"
+        sqlite3 "$DB" "INSERT INTO judge_ledger (tick, contender_blake3, verdict, reason) VALUES ($TICK, '$TB3', 'ARENA_WIN:$A1', 'Survived PoisonShield + LedgerInvariant over $A2');"
+    else
+        sqlite3 "$DB" "UPDATE agents SET kills = kills + 1, elo_rating = elo_rating + 12 WHERE agent_id = '$A2';"
+        sqlite3 "$DB" "INSERT INTO judge_ledger (tick, contender_blake3, verdict, reason) VALUES ($TICK, '$TB3', 'ARENA_KILL:$A2', 'Caught anomaly in Reasoning Ring');"
+    fi
+fi

@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+APE="/home/unbuntu/atom-periodic-engine"
+"$APE/bin/omni-judge" &
+JPID=$!
+trap 'kill $JPID 2>/dev/null || true' EXIT INT TERM
+for F in "$APE/in/"*; do [ -f "$F" ] && "$APE/bin/omni-ingest" "$F"; done
+inotifywait -m -e close_write -e moved_to --format '%w%f' "$APE/in" | while read -r NF; do
+    "$APE/bin/omni-ingest" "$NF"
+done

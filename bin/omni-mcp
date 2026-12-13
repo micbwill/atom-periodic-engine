@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+set -eu
+DB="/home/unbuntu/atom-periodic-engine/mem/omni.db"
+while IFS= read -r LINE; do
+    [ -z "$LINE" ] && continue
+    ID=$(printf "%s" "$LINE" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
+    [ -z "$ID" ] && ID=1
+    case "$LINE" in
+        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"omni-sense","version":"1.0.0"}}}\n' "$ID" ;;
+        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"omni_status","description":"Get live Variable Tick, Clans, and 11-Code-Type Saturation.","inputSchema":{"type":"object","properties":{}}},{"name":"omni_truth","description":"Retrieve deduplicated active BLAKE3/SHA-256 Merkle atoms.","inputSchema":{"type":"object","properties":{}}}]}}\n' "$ID" ;;
+        *'"name":"omni_status"'*)
+            CLK=$(sqlite3 -json "$DB" "SELECT * FROM clock_state;" | tr '"' "'")
+            SAT=$(sqlite3 -json "$DB" "SELECT code_type, COUNT(*) AS atoms FROM merkle_atoms WHERE status='ACTIVE' GROUP BY code_type;" | tr '"' "'")
+            printf '{"jsonrpc":"2.0","id":%s,"result":{"content":[{"type":"text","text":"CLOCK: %s | SATURATION: %s"}]}}\n' "$ID" "$CLK" "$SAT" ;;
+        *'"name":"omni_truth"'*)
+            TRT=$(sqlite3 -json "$DB" "SELECT blake3, code_type, tick_created, source_name FROM merkle_atoms WHERE status='ACTIVE' ORDER BY tick_created DESC LIMIT 20;" | tr '"' "'")
+            printf '{"jsonrpc":"2.0","id":%s,"result":{"content":[{"type":"text","text":"%s"}]}}\n' "$ID" "$TRT" ;;
+        *) printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$ID" ;;
+    esac
+done

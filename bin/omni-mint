@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+APE="/home/unbuntu/atom-periodic-engine"
+DB="$APE/mem/omni.db"
+
+TICK=$(sqlite3 "$DB" "SELECT monotonic_tick FROM clock_state WHERE id=1;")
+# Detect any of the 11 Code Types currently at 0 active atoms (Saturation Gap)
+for CTYPE in 01_silicon 02_daemon 03_wasm 04_policy 05_proof 06_chaos 07_script 08_query 09_neural 10_projection 11_crypto; do
+    CNT=$(sqlite3 "$DB" "SELECT COUNT(*) FROM merkle_atoms WHERE code_type='$CTYPE' AND status='ACTIVE';")
+    if [ "$CNT" -eq 0 ]; then
+        SEED_FILE="$APE/in/seed_${CTYPE}.policy"
+        printf "ACTIVE_DUTY_SEED | CODE_TYPE:%s | TICK:%s | INVARIANT:ZERO_BLOAT_DETERMINISTIC\n" "$CTYPE" "$TICK" > "$SEED_FILE"
+        "$APE/bin/omni-ingest" "$SEED_FILE"
+        sqlite3 "$DB" "INSERT INTO judge_ledger (tick, contender_blake3, verdict, reason) VALUES ($TICK, 'GAP_$CTYPE', 'ACTIVE_DUTY_MINT', 'Auto-seeded missing Code Type slot');"
+        break
+    fi
+done
