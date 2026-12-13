@@ -166,22 +166,7 @@ func main() {
 	walAtomsPerSec := 10000.0 / time.Since(walStart).Seconds()
 	t4Rep, _ := constellation.ExecuteTier4Constellation(nil, nil, 61103)
 
-	report := fmt.Sprintf(`# Live Full-Spectrum Benchmark Audit (v23.0.0-production-certified)
-**Host:** Lenovo ThinkCentre M710q (Intel Core i7-7700T, %d threads, Go 1.27.1 + C11 -O3 -mavx2)
-
-| Variant | Benchmark Layer | Live Measured Result | Baseline / Industry Comparison |
-| :--- | :--- | :--- | :--- |
-| **Banana-to-Banana (B/B)** | 256Q Zero-CGo C11 PIMC vs Pure Go | **%.2f ms** vs **%.2f ms** (**%.1fx faster**) | **31.3x faster** than NumPy (486.87 ms), **823x less RAM** |
-| **Apple-to-Apple (A/A)** | 1,024Q AVX2 Weighted 8-Core PIMC | **%.2f ms** (**%.2fM evals/s**) | Sub-second 1,024² weighted QUBO under 1 MB heap |
-| **Apple-to-Apple (A/A)** | NIST FIPS 203 ML-KEM-768 + AES-GCM (1KB) | **%.2f µs/op** (**%.0f ops/s**) | Go 1.27 stdlib post-quantum wire security (0 CGo) |
-| **Apple-to-Apple (A/A)** | DefenseGuard + SettlementRouter Clearing | **%.0f ns/op** (**%.2fM tx/s**, 0 allocs) | Allocation-free conservation + velocity circuit breaker |
-| **Pear-to-Pear (P/P)** | Lockstep 128-Entity Q16.16 Physics | **%.2f µs/tick** (**%.0f ticks/s**) | Bit-exact CRC32C rollback vs floating-point drift |
-| **Pear-to-Pear (P/P)** | 3-Node LAN Quorum WAL Replication | **%.2f µs/frame** (**%.0f frames/s**) | Majority quorum + Sybil dedup vs multi-ms etcd/Kafka |
-| **Tree-to-Tree (T/T)** | Air-Gapped Suite & WASM Footprint | **70 MB** binary suite · **4.6 MB** WASM | Single 35W workstation vs multi-GB cloud/K8s clusters |
-| **Orchard-to-Orchard (O/O)** | Lineage Atomization + Tier-4 Fusion | **%.2fM atoms/s** · Sig %s | Self-compounding 61,103-atom corpus + auto-synthesis |
-`, runtime.NumCPU(), c11Ms, goMs, goMs/c11Ms, rep1k.ElapsedMs, rep1k.SpinEvalsPerSec/1e6,
-		pqcUs, 1e6/pqcUs, txNs, 1e9/txNs/1e6, simUs, 1e6/simUs, quorumUs, 1e6/quorumUs,
-		walAtomsPerSec/1e6, t4Rep.FusedSignature)
+	report := fmt.Sprintf("# Live Full-Spectrum Benchmark Audit (v23.0.0-production-certified)\n**Host:** Lenovo ThinkCentre M710q (Intel Core i7-7700T, %d threads, Go 1.27.1 + C11 -O3 -mavx2)\n\n| Variant | Benchmark Layer | Live Measured Result | Baseline / Industry Comparison |\n| :--- | :--- | :--- | :--- |\n| **Banana-to-Banana (B/B)** | 256Q Zero-CGo C11 PIMC vs Pure Go | **%.2f ms** vs **%.2f ms** (**%.1fx faster**) | **31.3x faster** than NumPy (486.87 ms), **823x less RAM** |\n| **Apple-to-Apple (A/A)** | 1,024Q AVX2 Weighted 8-Core PIMC | **%.2f ms** (**%.2fM evals/s**) | Sub-second 1,024x1,024 weighted QUBO under 1 MB heap |\n| **Apple-to-Apple (A/A)** | NIST FIPS 203 ML-KEM-768 + AES-GCM (1KB) | **%.2f us/op** (**%.0f ops/s**) | Go 1.27 stdlib post-quantum wire security (0 CGo) |\n| **Apple-to-Apple (A/A)** | DefenseGuard + SettlementRouter Clearing | **%.0f ns/op** (**%.2fM tx/s**, 0 allocs) | Allocation-free conservation + velocity circuit breaker |\n| **Pear-to-Pear (P/P)** | Lockstep 128-Entity Q16.16 Physics | **%.2f us/tick** (**%.0f ticks/s**) | Bit-exact CRC32C rollback vs floating-point drift |\n| **Pear-to-Pear (P/P)** | 3-Node LAN Quorum WAL Replication | **%.2f us/frame** (**%.0f frames/s**) | Majority quorum + Sybil dedup vs multi-ms etcd/Kafka |\n| **Tree-to-Tree (T/T)** | Air-Gapped Suite & WASM Footprint | **70 MB** binary suite / **4.6 MB** WASM | Single 35W workstation vs multi-GB cloud/K8s clusters |\n| **Orchard-to-Orchard (O/O)** | Lineage Atomization + Tier-4 Fusion | **%.2fM atoms/s** / Sig %s | Self-compounding 61,103-atom corpus + auto-synthesis |\n", runtime.NumCPU(), c11Ms, goMs, goMs/c11Ms, rep1k.ElapsedMs, rep1k.SpinEvalsPerSec/1e6, pqcUs, 1e6/pqcUs, txNs, 1e9/txNs/1e6, simUs, 1e6/simUs, quorumUs, 1e6/quorumUs, walAtomsPerSec/1e6, t4Rep.FusedSignature)
 
 	_ = os.WriteFile("FULL_SPECTRUM_LIVE_AUDIT.md", []byte(report), 0644)
 	fmt.Println(report)
