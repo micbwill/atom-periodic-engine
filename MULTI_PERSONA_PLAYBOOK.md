@@ -110,3 +110,13 @@
 70. **Decentralized Energy-Co-op & Neighborhood Micro-Billing Engine (BC Solar / EV Co-ops):** `4.68 µs` (`0 allocs/op`) double-entry conservation clearing for local kWh sharing.
 71. **Industrial Predictive-Maintenance & Vibration-Anomaly Edge Node (BC Forestry / Marine):** `64`-byte cache-aligned ring-buffer ingestion (`11.42M` atoms/s) inside a 35W thermal envelope.
 72. **Sovereign Solo-Founder "One-Box Enterprise" Reference Architect (Bootstrapped Deep-Tech):** Complete `v23.0.0` (`50/50` `-race` verified) platform operating end-to-end on a single ThinkCentre workstation.
+
+## 13. BC & Canadian Clean Hydrogen Corridor Personas (73–80)
+73. **Burnaby Fuel-Cell Stack & Test-Bench Telemetry Architect (Burnaby Fuel-Cell Labs):** `64`-byte cache-aligned `CRC32C` atoms (`11.42M` atoms/s) logging cell telemetry locally with zero cloud IP leakage.
+74. **Hydrogen Refueling Station (HRS) Safety-Interlock Controller (BC Heavy-Duty Corridor):** `7.32 µs` (`136,612` ticks/s) deterministic `Q16.16` pressure/thermal safety clamps.
+75. **Northern BC Green-Hydrogen Microgrid Optimizer (Prince George / Kitimat Hubs):** Local `16,384Q` `float64` Sub-QUBO solver (`SolveLargeFloatQUBO`) matching hydro supply to electrolyzer ramp.
+76. **Hydrogen Pipeline & Tube-Trailer Fleet Routing Specialist (BC Clean-Fuel Logistics):** Multi-corridor QUBO dispatch (`pkg/corridors`) + tamper-evident `CRC32C` custody logs.
+77. **Clean-Fuel Carbon-Intensity (BC-LCFS) Audit & Credit Ledger Architect (BC Regulatory):** `4.68 µs` (`0 allocs/op`) conservation-enforced kWh-to-kg-H₂ ledger preventing credit double-counting.
+78. **Marine Hydrogen-Propulsion & Harbor-Tug Telemetry Engineer (Port of Vancouver Marine):** Offline UDP multicast LAN quorum (`352.54 µs`) + `ML-KEM-768` shipboard telemetry sync.
+79. **Canadian Clean-Tech Grant & IRAP/SR&ED Technical Documentation Lead (CleanBC / NRC IRAP):** Contemporaneous C11/AVX2 benchmark receipts and `50/50` `-race` audit logs for non-dilutive funding.
+80. **Sovereign Canadian Critical-Infrastructure "One-Box" Principal (Western Canada):** Complete `70 MB` air-gapped `v23.0.0` release suite running on 35W workstations without foreign cloud lock-in.
