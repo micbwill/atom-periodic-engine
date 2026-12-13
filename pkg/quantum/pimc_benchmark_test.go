@@ -139,3 +139,36 @@ func BenchmarkMultiScaleAppleForApple(b *testing.B) {
 		}
 	})
 }
+
+func Benchmark1024QubitMultiCoreWeighted(b *testing.B) {
+	const n = 1024
+	linear := make([]int32, n)
+	couplers := make([][3]int, 0, n*3)
+	for i := 0; i < n; i++ {
+		if i%2 == 0 {
+			linear[i] = -5
+		} else {
+			linear[i] = 3
+		}
+		if i+1 < n {
+			couplers = append(couplers, [3]int{i, i + 1, 7})
+		}
+		if i+16 < n {
+			couplers = append(couplers, [3]int{i, i + 16, -4})
+		}
+	}
+	req := quantum.PIMC1024Request{
+		NumVars: n, TrotterSlices: 16, Sweeps: 100, Workers: 8,
+		Beta: 2.0, GammaStart: 2.5, GammaEnd: 0.01,
+		Linear: linear, Couplers: couplers, Seed: 0x51A7E256,
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		rep, err := quantum.RunPIMC1024WeightedMultiCore(req)
+		if err != nil {
+			b.Fatal(err)
+		}
+		_ = rep.BestEnergy
+	}
+}
