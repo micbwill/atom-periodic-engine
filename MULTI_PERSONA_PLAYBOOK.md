@@ -60,3 +60,13 @@
 38. **Fraser Valley Ag-Tech & Greenhouse Edge Controller (BC Controlled-Environment Ag):** 35W offline deterministic controller with hardware-style safety limits preventing actuator runaway.
 39. **AI Training-Data & Model-Checkpoint Provenance Auditor (Enterprise AI / IP):** Immutable `CRC32C` + `SipHash-2-4` chain-of-custody proving dataset-to-checkpoint lineage locally.
 40. **Bare-Metal Systems & "Zero-Bloat" Engineering Mentor (BCIT / UBC / SFU):** Open-source `v23.0.0` reference architecture demonstrating `C11`, `AVX2`, `ML-KEM-768`, and `-race` verification.
+
+## 9. Civic, Biotech, Digital Twin & Sovereign Research Personas (41–48)
+41. **Municipal Water & Wastewater SCADA Integrity Engineer (Metro Vancouver Utilities):** `Q16.16` deterministic safety clamps (`LockstepEngine`) + immutable `CRC32C` telemetry logging.
+42. **Post-Quantum Banking & Inter-Credit-Union Settlement Architect (BC Credit Unions):** Native `NIST FIPS 203 ML-KEM-768` (`164.51 µs`) + `0-alloc` conservation clearing (`4.68 µs`).
+43. **Electoral & Municipal Audit-Log Integrity Specialist (Transparent Governance):** Air-gapped `70 MB` binary producing verifiable `SipHash-2-4` + `CRC32C` append-only audit trails.
+44. **Quantum-Safe Legal Escrow & IP Timestamp Notary (Vancouver IP / Patent Counsel):** Offline cryptographic prior-art sealing without uploading confidential disclosures to third-party clouds.
+45. **Cold-Chain Pharmaceutical & Biologics Compliance Engineer (BC Biotech / Health Canada):** `352.54 µs` WAL quorum replication preserving tamper-evident custody logs across power/network drops.
+46. **High-Frequency Simulation & Digital-Twin Edge Architect (Clean-Tech / Industrial):** `136,612` ticks/s (`7.32 µs`) bit-exact integer replay for rapid edge what-if modeling.
+47. **Sovereign Academic & Indigenous Research Repository Architect (UBC / SFU / OCAP®):** Community-hosted bare-metal storage with `ML-KEM-768` encryption and RAM TTL auto-scrubbing.
+48. **Low-Power Edge AI & Deterministic Guardrail Consultant (BC SMEs / Integrators):** Hardware-bounded velocity tripwires and low-clutter SSE monitoring (`:7777`) on 35W workstations.
