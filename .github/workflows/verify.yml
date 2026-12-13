@@ -1,0 +1,24 @@
+name: 50-Vector Race & PQC Verification
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Run Full Uncached Race Test Suite
+        run: go test -race -count=1 ./...
+      - name: Run V1-V23 Adversarial Red-Team Gauntlets
+        run: |
+          go run -race ./cmd/redteam
+          go run -race ./cmd/redteam2
+          go run -race ./cmd/redteam_v4v5
+          go run -race ./cmd/redteam_v6v7v8
+          go run -race ./cmd/redteam_v9v10v11
+          go run -race ./cmd/redteam_v12_v17
