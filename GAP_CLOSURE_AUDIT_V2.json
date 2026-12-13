@@ -1,0 +1,8 @@
+{
+  "gap1_q16_precision_scale": 3641,
+  "gap2_2048q_float_energy": -3840,
+  "gap2_subqubo_blocks_solved": 4,
+  "gap3_3node_quorum_acks": 3,
+  "gap4_pqc_algorithm": "NIST-FIPS-203-ML-KEM-768+AES-256-GCM",
+  "settlement_router_balance": 12500
+}
